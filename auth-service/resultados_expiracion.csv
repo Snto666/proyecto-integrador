@@ -1,0 +1,3 @@
+id,prueba,esperado,obtenido,resultado
+PS-08c,Vencimiento por inactividad real (60 s sin usar),200 al inicio y 401 después de la espera,200 al inicio y 401 tras 70 s,PASA
+PS-08d,"Vencimiento por duración máxima real (108 s, aun usando la sesión)",200 mientras dure menos de 108 s y 401 al superarlo,último 200 a los 90 s; primer 401 a los 120 s,PASA

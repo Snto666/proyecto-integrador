@@ -86,7 +86,7 @@ cd auth-service && pytest
 | Documento de contexto y selección del sistema | [`01_Contexto_y_Seleccion_del_Sistema.pdf`](docs/01_Contexto_y_Seleccion_del_Sistema.pdf) |
 | Matriz de actores, roles y responsabilidades | [`02_Matriz_Actores_Roles_Responsabilidades.pdf`](docs/02_Matriz_Actores_Roles_Responsabilidades.pdf) |
 | Contrato de comunicación del equipo | [`03_Contrato_de_Comunicacion.pdf`](docs/03_Contrato_de_Comunicacion.pdf) |
-| Diagrama de clases UML inicial | [`04_Diagrama_UML_Clases (ACTUAZLIZADO).pdf`](docs/04_Diagrama_UML_Clases%20(ACTUAZLIZADO).pdf) |
+| Diagrama de clases UML inicial | [`04_Diagrama_UML_Clases.png`](docs/04_Diagrama_UML_Clases.png) |
 | Tablero de seguimiento | _https://github.com/users/Snto666/projects/1_  |
 
 ## 8. Licencia
@@ -116,7 +116,7 @@ Contiene el objetivo de la aplicación, los actores, el alcance, la tabla de req
 
 Diagramas actualizados en esta fase:
 
-- Diagrama de clases UML: [`04_Diagrama_UML_Clases (ACTUAZLIZADO).pdf`](docs/04_Diagrama_UML_Clases%20(ACTUAZLIZADO).pdf) (fuente editable: [chat_empresarial.puml](docs/uml/chat_empresarial.puml))
+- Diagrama de clases UML: [`04_Diagrama_UML_Clases_Fase2.pdf`](docs/04_Diagrama_UML_Clases_Fase2.pdf) (fuente editable: [chat_empresarial.puml](docs/uml/chat_empresarial.puml))
 - Diagrama de casos de uso: [05_Diagrama_Casos_de_Uso.png](docs/05_Diagrama_Casos_de_Uso.png)
 ## Fase 3: Diseño de la solución (POO)
 

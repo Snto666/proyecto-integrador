@@ -16,7 +16,7 @@ func NuevoUsuario(id, nombreUsuario, rol string) (*Usuario, error) {
 	if id == "" || nombreUsuario == "" {
 		return nil, errors.New("usuario: id y nombre de usuario son obligatorios")
 	}
-	if rol != "empleado" && rol != "admin" {
+	if rol != "empleado" && rol != "administrador" {
 		return nil, errors.New("usuario: rol inválido")
 	}
 	return &Usuario{id: id, nombreUsuario: nombreUsuario, rol: rol}, nil
@@ -25,4 +25,4 @@ func NuevoUsuario(id, nombreUsuario, rol string) (*Usuario, error) {
 func (u *Usuario) ID() string            { return u.id }
 func (u *Usuario) NombreUsuario() string { return u.nombreUsuario }
 func (u *Usuario) Rol() string           { return u.rol }
-func (u *Usuario) EsAdmin() bool         { return u.rol == "admin" }
+func (u *Usuario) EsAdmin() bool         { return u.rol == "administrador" }

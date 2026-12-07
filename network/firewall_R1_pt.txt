@@ -1,0 +1,17 @@
+! Configuracion de ACL en R1 (Sede A) - Simulacion Cisco Packet Tracer (Plan B)
+! Interfaz de entrada: GigabitEthernet0/0 (Red USERS-A 10.10.0.0/25)
+!
+interface GigabitEthernet0/0
+ description USERS-A 10.10.0.0/25 (temporary physical segment; VLAN 10 planned)
+ ip address 10.10.0.1 255.255.255.128
+ ip access-group USUARIOS-A-ENTRADA in
+ duplex auto
+ speed auto
+!
+ip access-list extended USUARIOS-A-ENTRADA
+ permit tcp 10.10.0.0 0.0.0.127 host 10.10.0.194 eq 8080
+ deny tcp 10.10.0.0 0.0.0.127 host 10.10.0.195 eq 8000
+ permit icmp 10.10.0.0 0.0.0.127 10.10.0.192 0.0.0.31 echo
+ deny ip 10.10.0.0 0.0.0.127 10.10.0.224 0.0.0.15
+ permit ip any any
+!

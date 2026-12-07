@@ -21,3 +21,10 @@ venv/
 .idea/
 .vscode/
 .DS_Store
+
+.env
+certs/
+*.key
+*.db
+datos/
+logs/

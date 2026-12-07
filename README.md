@@ -1,85 +1,323 @@
-# Proyecto Integrador – Tercer Nivel · Chat Empresarial distribuido
+# Proyecto Integrador – Tercer Nivel · Chat Empresarial distribuido (Grupo 11)
 
 > Plataforma empresarial distribuida entre dos sedes que integra **Redes, Desarrollo de Software (Go) y Seguridad Informática**, con validación estadística y análisis socio-tecnológico.
 > UIDE · Escuela de Ciencias de la Computación · Ingeniería en Sistemas de Información · Periodo Septiembre 2026 – Enero 2027.
 
-**Estado actual:** Fase 1 (Contexto, planificación y organización) entregada. Las secciones marcadas con se completarán en las fases indicadas.
+**Estado actual:** Fase 4 (Prototipo y desarrollo inicial). El servidor de chat en Go y el servicio de autenticación FastAPI funcionan y se comunican por HTTPS. El cliente de terminal en Go (`app-go/cmd/cliente`) está **en desarrollo**; mientras tanto el servidor se prueba con `curl` (ver sección 3.4).
 
 ## Video de presentación (Fase 1)
 
- **Enlace VIDEO EXPLICATIVO SOLICITADO PARA LA FASE 1:** _https://youtu.be/DPoNVu9Z1W0_ 
+**Enlace VIDEO EXPLICATIVO SOLICITADO PARA LA FASE 1:** _https://youtu.be/DPoNVu9Z1W0_
 
 ## 1. Descripción del proyecto y arquitectura
 
-Una empresa abrió una segunda sede y necesita comunicar a su personal de forma **segura, controlada y medible**. El equipo desarrolla un **Chat Empresarial** cliente-servidor en **Go**, con autenticación mediante un servicio **FastAPI**, desplegado sobre una red de dos sedes con VLAN y OSPF.
+Una empresa abrió una segunda sede y necesita comunicar a su personal de forma **segura, controlada y medible**. El equipo desarrolla un **Chat Empresarial** cliente-servidor en **Go**. Los empleados se identifican contra un servicio **FastAPI** y el servidor de chat solo acepta operaciones con una sesión válida. Todo corre sobre una red de dos sedes con VLAN y OSPF.
 
-- **Aplicación (app-go):** cliente y servidor de chat en Go (structs + composición, interfaces).
-- **Autenticación (auth-service):** FastAPI registra usuarios, protege contraseñas con hash y emite la sesión (token). El servidor Go solo la valida.
-- **Red (network):** dos sedes con routers OpenWrt (OSPF), VLAN/VLSM sobre 10.10.0.0/16, EtherChannel, RSTP, DHCP, NAT y firewall.  Fases 3–5
-- **Investigación (research):** instrumento, datos y análisis estadístico.  Fases 2–6
-- **Documentación (docs):** documentos entregables, diagramas y actas.
+```text
+ Cliente (empleado / admin)                 Servidor de chat (Go)                    Servicio de autenticación (FastAPI)
+ cmd/cliente o curl          ── HTTPS ──▶   10.10.0.194:8080           ── HTTPS ──▶  10.10.0.195:8000
+ Authorization: Bearer <token>              ControlAcceso (roles, C-05)               Argon2id, sesiones, bloqueo,
+                                            Validación de entrada (C-06)              límites de peticiones
+                                            Mensajes cifrados AES-256-GCM             X-Service-Key + X-Origen-Cliente
+                                            en SQLite (C-12)
+```
 
+- **Aplicación (`app-go`):** servidor HTTPS en Go con TLS 1.2 o superior. Cada entidad es un `struct` con métodos; no hay herencia, se usa composición, y el polimorfismo viene de la interfaz `autenticacion.Autenticador`. Los mensajes se guardan cifrados con AES-256-GCM (el remitente y el destinatario van como datos asociados, así que si alguien cambia el destinatario en la base el descifrado falla).
+- **Autenticación (`auth-service`):** FastAPI registra usuarios, guarda las contraseñas con hash **Argon2id** (nunca en texto plano ni con cifrado reversible), emite el token de sesión, bloquea la cuenta tras 5 intentos fallidos y cierra sesiones por inactividad (15 min) o duración máxima (8 h). Solo atiende llamadas que traen la clave de servicio `X-Service-Key`.
+- **Red (`network`):** dos sedes con routers OpenWrt (OSPF), VLAN/VLSM sobre 10.10.0.0/16, EtherChannel, RSTP, DHCP, NAT y firewall.
+- **Investigación (`research`):** instrumento, datos y análisis estadístico.
+- **Documentación (`docs`):** entregables por fase, diagramas UML, evidencias y registro de decisiones.
+
+### Rutas del servidor de chat
+
+| Método | Ruta | Quién puede usarla | Qué hace |
+|---|---|---|---|
+| POST | `/api/login` | Cualquiera | Recibe `{"usuario","contrasena"}`, consulta a FastAPI y devuelve `token`, `usuarioID`, `nombreUsuario` y `rol`. |
+| POST | `/api/logout` | Con sesión | Cierra la sesión del token (204). |
+| POST | `/api/mensajes` | Con sesión | Envía `{"para","contenido"}`; el contenido debe tener entre 1 y 1000 caracteres. |
+| GET | `/api/historial?con=<usuario>` | Con sesión | Devuelve solo la conversación entre el usuario de la sesión y `con`. |
+| GET | `/api/admin/sesiones` | Rol `administrador` | Lista las sesiones activas (sin mostrar tokens). Un empleado recibe 403. |
+
+Cuerpos de más de 4096 bytes se rechazan con 413.
 
 ## 2. Requisitos de software y hardware
 
 | Componente | Requisito |
 |---|---|
-| Go | 1.22 o superior |
-| Python | 3.11 o superior (servicio FastAPI) |
+| Go | **1.26** o superior (lo exige `app-go/go.mod`). Con una versión anterior, `GOTOOLCHAIN=auto` descarga la correcta automáticamente. |
+| Python | 3.10 o superior (servicio FastAPI) |
+| OpenSSL | Para generar los certificados de laboratorio |
+| curl | Para probar el servidor mientras el cliente de terminal no está listo |
 | Git | 2.x |
-| Red  | Routers OpenWrt (Raspberry Pi o equivalente autorizado) y switches |
+| Red | Routers OpenWrt (Raspberry Pi o equivalente autorizado) y switches. Servidor de chat en `10.10.0.194` y FastAPI en `10.10.0.195`. |
 
-## 3. Instrucciones de instalación y ejecución 
+No se necesita instalar SQLite: el driver `modernc.org/sqlite` está escrito en Go puro.
 
-Se documentarán a medida que existan los componentes (Fase 4 y Fase 5). Previsto:
+## 3. Instalación y ejecución
+
+Los pasos de 3.1 a 3.4 se probaron de principio a fin en una sola máquina (con `127.0.0.1`) el 7-dic-2026. En la red real se usan las mismas instrucciones cambiando las direcciones (sección 3.5).
+
+### 3.1 Certificados de laboratorio (una sola vez)
+
+Desde la raíz del repositorio:
 
 ```bash
-# Servicio de autenticación
-cd auth-service && python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn app.main:app --reload
-
-# Servidor y cliente de chat
-cd app-go
-go run ./cmd/servidor
-go run ./cmd/cliente
+sh scripts/certificados_red.sh
 ```
 
-## 4. Variables de entorno y datos de prueba seguros 
+Crea `certs/go.pem`, `certs/go.key`, `certs/fastapi.pem` y `certs/fastapi.key`, válidos para `10.10.0.194`, `10.10.0.195`, `localhost` y `127.0.0.1`. La carpeta `certs/` está en `.gitignore` y nunca se sube.
 
-Las credenciales y secretos **nunca** se suben al repositorio. Se usará un archivo `.env` (ignorado por Git) y un archivo `.env.example` con valores ficticios.
+### 3.2 Servicio de autenticación (FastAPI)
+
+```bash
+cd auth-service
+python3 -m venv .venv && . .venv/bin/activate      # en Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env
+python3 -c "import secrets;print(secrets.token_urlsafe(32))"   # copie el resultado en SERVICE_KEY= de .env
+mkdir -p certs && cp ../certs/fastapi.pem certs/servidor.pem && cp ../certs/fastapi.key certs/servidor.key
+python3 -m app.crear_admin admin_demo              # pide la contraseña del administrador (mínimo 12 caracteres)
+sh scripts/iniciar_servidor.sh                     # HTTPS en https://127.0.0.1:8443
+```
+
+### 3.3 Servidor de chat (Go)
+
+En otra terminal:
+
+```bash
+cd app-go
+cp .env.example .env
+mkdir -p certs && cp ../certs/go.pem ../certs/go.key ../certs/fastapi.pem certs/
+openssl rand -base64 32                            # copie el resultado en MENSAJES_CLAVE_AES= de .env
+```
+
+Edite `app-go/.env`: `SERVICE_KEY` debe ser **la misma** que en `auth-service/.env`. Para la prueba local cambie también `SERVIDOR_DIRECCION=127.0.0.1:8080` y `FASTAPI_URL=https://127.0.0.1:8443`. Luego:
+
+```bash
+set -a; . ./.env; set +a
+go run ./cmd/servidor
+# 2026/12/07 ... Servidor de chat escuchando en https://127.0.0.1:8080 (TLS 1.2+)
+```
+
+### 3.4 Probar el chat (con curl, mientras el cliente de terminal está pendiente)
+
+Primero el administrador crea dos empleados en FastAPI (ver sección 4.2). Después, desde `app-go/`:
+
+```bash
+# Inicio de sesión de un empleado: devuelve el token
+curl --cacert certs/go.pem -H "Content-Type: application/json" \
+  https://127.0.0.1:8080/api/login -d '{"usuario":"ana_demo","contrasena":"<contraseña de ana_demo>"}'
+
+TOKEN=<token de la respuesta anterior>
+curl --cacert certs/go.pem -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  https://127.0.0.1:8080/api/mensajes -d '{"para":"luis_demo","contenido":"Hola Luis, reunión a las 10"}'   # 201
+curl --cacert certs/go.pem -H "Authorization: Bearer $TOKEN" "https://127.0.0.1:8080/api/historial?con=luis_demo"   # 200
+curl --cacert certs/go.pem -H "Authorization: Bearer $TOKEN" https://127.0.0.1:8080/api/admin/sesiones             # 403 (es empleado)
+curl --cacert certs/go.pem -X POST -H "Authorization: Bearer $TOKEN" https://127.0.0.1:8080/api/logout             # 204
+```
+
+**Cliente de terminal (`go run ./cmd/cliente`):** pendiente. Hoy solo imprime "pendiente de implementación (Fase 4)". Responsable: Daniel Villareal.
+
+### 3.5 Despliegue en la red de dos sedes
+
+| Equipo | Dirección | Qué corre |
+|---|---|---|
+| Servidor de chat | `10.10.0.194:8080` | `go run ./cmd/servidor` con los valores de `app-go/.env.example` |
+| Servicio de autenticación | `10.10.0.195:8000` | `python3 -m uvicorn app.main:app --host 10.10.0.195 --port 8000 --ssl-keyfile certs/servidor.key --ssl-certfile certs/servidor.pem` |
+
+En la red real, `ORIGENES_PERMITIDOS=10.10.0.194` en `auth-service/.env`, para que FastAPI solo atienda al servidor de chat. Los clientes necesitan una copia de `certs/go.pem` para verificar el servidor. Las pruebas de conectividad y firewall por rol están en `scripts/ps14_pruebas.sh` y `scripts/ps09_pruebas_negativas.sh`.
+
+## 4. Variables de entorno y datos de prueba seguros
+
+Las credenciales y secretos **nunca** se suben al repositorio: `.env`, `certs/`, `*.key`, `*.pem`, `*.db`, `datos/` y `logs/` están en `.gitignore`. Cada carpeta trae un `.env.example` con valores ficticios.
+
+### 4.1 Variables
+
+**`app-go/.env`** (servidor de chat)
+
+| Variable | Ejemplo | Uso |
+|---|---|---|
+| `SERVIDOR_DIRECCION` | `10.10.0.194:8080` | Dirección y puerto HTTPS del servidor. Obligatoria. |
+| `TLS_CERT` / `TLS_KEY` | `certs/go.pem` / `certs/go.key` | Certificado y llave del servidor. Obligatorias. |
+| `FASTAPI_URL` | `https://10.10.0.195:8000` | Dirección del servicio de autenticación. Debe ser `https://`. |
+| `FASTAPI_CERT` | `certs/fastapi.pem` | Certificado público de FastAPI; Go rechaza cualquier otro (C-01). |
+| `SERVICE_KEY` | _(secreto)_ | Clave compartida con FastAPI, se envía en `X-Service-Key`. |
+| `MENSAJES_CLAVE_AES` | _(secreto)_ | 32 bytes en base64 (`openssl rand -base64 32`) para AES-256-GCM. |
+| `MENSAJES_DB` | `datos/mensajes.db` | Archivo SQLite de mensajes cifrados; la carpeta se crea sola. |
+| `PRUEBA_USUARIO` / `PRUEBA_CONTRASENA` | _(solo para `cmd/probar_fastapi`)_ | Cuenta usada en la verificación en vivo contra FastAPI. |
+
+**`auth-service/.env`** (servicio de autenticación)
+
+| Variable | Valor por defecto | Uso |
+|---|---|---|
+| `SERVICE_KEY` | _(obligatoria)_ | Clave que debe traer toda llamada. |
+| `DB_PATH` | `auth.db` | Base SQLite de usuarios y sesiones. |
+| `LOG_PATH` | `logs/eventos.log` | Bitácora de eventos de seguridad. |
+| `MAX_INTENTOS` / `BLOQUEO_MINUTOS` | `5` / `5` | Bloqueo de cuenta por intentos fallidos. |
+| `INACTIVIDAD_MINUTOS` / `SESION_MAX_HORAS` | `15` / `8` | Vencimiento de sesiones. |
+| `LIMITE_LOGIN_POR_MIN` / `LIMITE_GENERAL_POR_MIN` | `20` / `120` | Límite de peticiones por cliente. |
+| `ORIGENES_PERMITIDOS` | _(vacío = cualquiera)_ | IPs que pueden llamar al servicio; en la red real, `10.10.0.194`. |
+
+### 4.2 Usuarios de prueba ficticios
+
+El repositorio **no** trae usuarios ni contraseñas: cada equipo los crea en su propia base local. Estos son los que usamos en las pruebas y demostraciones; los nombres son ficticios y las contraseñas las elige quien instala (mínimo 12 caracteres).
+
+| Usuario | Rol | Cómo se crea |
+|---|---|---|
+| `admin_demo` | `administrador` | `python3 -m app.crear_admin admin_demo` (paso 3.2). También acepta la contraseña por la variable `ADMIN_PASSWORD`. |
+| `ana_demo` | `empleado` | El administrador la crea con `POST /admin/usuarios` en FastAPI (comando abajo). |
+| `luis_demo` | `empleado` | Igual que `ana_demo`. |
+
+```bash
+cd auth-service
+K=<SERVICE_KEY de .env>
+TOKEN_ADMIN=$(curl -s --cacert certs/servidor.pem -H "X-Service-Key: $K" -H "Content-Type: application/json" \
+  https://127.0.0.1:8443/auth/login -d '{"usuario":"admin_demo","contrasena":"<contraseña del admin>"}' \
+  | python3 -c "import sys,json;print(json.load(sys.stdin)['token'])")
+for u in ana_demo luis_demo; do
+  curl -s --cacert certs/servidor.pem -H "X-Service-Key: $K" -H "Authorization: Bearer $TOKEN_ADMIN" \
+    -H "Content-Type: application/json" https://127.0.0.1:8443/admin/usuarios \
+    -d "{\"nombre\":\"$u\",\"contrasena\":\"<contraseña de prueba>\",\"rol\":\"empleado\"}"
+done
+```
+
+El script `auth-service/scripts/evidencias_vivo.py` crea sus propios usuarios temporales con sufijo aleatorio y contraseñas generadas al azar que no se imprimen.
 
 ## 5. Estructura de carpetas
 
 ```text
 proyecto-integrador/
-├── app-go/           # Aplicación cliente-servidor en Go
-│   ├── cmd/          #   servidor/ y cliente/ (puntos de entrada)
-│   └── internal/     #   modelo/, autenticacion/ ... (paquetes internos)
-├── auth-service/     # Servicio de autenticación FastAPI
-│   ├── app/
-│   └── tests/
-├── network/          # Diseño y configuraciones de red
-│   ├── diagrams/
-│   ├── configs/
-│   └── addressing/
-├── research/         # Investigación cuantitativa
-│   ├── instruments/
-│   ├── data/
-│   └── analysis/
-├── docs/             # Documentos, diagramas, actas y decisiones
+├── app-go/                    # Aplicación cliente-servidor en Go
+│   ├── cmd/
+│   │   ├── servidor/          #   Servidor HTTPS del chat (punto de entrada principal)
+│   │   ├── cliente/           #   Cliente de terminal (pendiente)
+│   │   ├── demo_ps16/         #   Demostración de cifrado AES-256-GCM (PS-16)
+│   │   └── probar_fastapi/    #   Verificación en vivo contra FastAPI por TLS
+│   ├── internal/
+│   │   ├── modelo/            #   Usuario, Mensaje, Sesion y validación
+│   │   ├── autenticacion/     #   Interfaz Autenticador
+│   │   ├── auth/              #   Cliente HTTPS de FastAPI y adaptador al dominio
+│   │   ├── almacen/           #   Cifrador AES-256-GCM y repositorio SQLite
+│   │   ├── registro/          #   Bitácora de auditoría
+│   │   ├── seguridadtls/      #   Configuración TLS 1.2+
+│   │   └── servidor/          #   ControlAcceso, validación y manejadores HTTP
+│   └── .env.example
+├── auth-service/              # Servicio de autenticación FastAPI
+│   ├── app/                   #   main, servicio, seguridad, db, límites, eventos
+│   ├── scripts/               #   Certificado, arranque, evidencias, mediciones
+│   ├── tests/                 #   pytest (19 pruebas)
+│   └── .env.example
+├── scripts/                   # Certificados de la red y pruebas de conectividad/firewall
+├── network/                   # Diseño y configuraciones de red
+├── research/                  # Investigación cuantitativa
+├── docs/                      # Entregables por fase, UML, evidencias y decisiones
 ├── LICENSE
 └── README.md
 ```
 
-## 6. Cómo ejecutar las pruebas 
+## 6. Cómo ejecutar las pruebas
 
 ```bash
-cd app-go && go test ./...
-cd auth-service && pytest
+cd app-go && go test ./... -v          # 13 pruebas (C-05, C-06, PS-16, TLS e integración con FastAPI simulado)
+go run ./cmd/demo_ps16                 # demostración de cifrado y detección de alteración (no necesita .env)
+
+cd auth-service && python3 -m pytest -v   # 19 pruebas
 ```
 
-## 7. Documentación de la Fase 1
+Resultado al 7-dic-2026: **13/13** pruebas de Go y **19/19** de pytest pasan. Capturas en [`docs/evidencias/`](docs/evidencias/).
+
+Qué cubren las pruebas de Go:
+
+| Paquete | Pruebas |
+|---|---|
+| `internal/almacen` | PS-16: el contenido guardado es ilegible, se descifra bien, un byte alterado se detecta, cambiar el destinatario se detecta, clave de longitud incorrecta se rechaza. |
+| `internal/auth` | Login por TLS con clave de servicio; rechazo de HTTP sin cifrar; certificado no confiable da 503; FastAPI caído da 503. |
+| `internal/seguridadtls` | El servidor rechaza TLS 1.1. |
+| `internal/servidor` | C-05 control de acceso y roles; C-06 validación y tamaño de entrada; flujo de mensaje cifrado e historial. |
+
+Con ambos servicios arriba, `go run ./cmd/probar_fastapi` (con `PRUEBA_USUARIO` y `PRUEBA_CONTRASENA` definidas) verifica la integración en vivo.
+
+## 7. Licencia
+
+Licencia Open Source **MIT**. Ver [`LICENSE`](LICENSE). Es compatible con las licencias de todas las librerías usadas (sección 8).
+
+## 8. Créditos, atribuciones y uso de IA
+
+**Código propio:** todo el código de `app-go/` y `auth-service/` fue escrito por el equipo. No se copió código de terceros.
+
+**Librerías de terceros:**
+
+| Librería | Uso | Licencia |
+|---|---|---|
+| Biblioteca estándar de Go (`crypto/aes`, `crypto/cipher`, `crypto/tls`, `net/http`, `database/sql`) | Servidor HTTPS, TLS y AES-256-GCM | BSD-3-Clause |
+| [`modernc.org/sqlite`](https://gitlab.com/cznic/sqlite) v1.64.0 (y sus dependencias indirectas en `go.mod`) | Driver SQLite en Go puro | BSD-3-Clause |
+| [FastAPI](https://fastapi.tiangolo.com/) | Servicio de autenticación | MIT |
+| [Uvicorn](https://www.uvicorn.org/) | Servidor ASGI con TLS | BSD-3-Clause |
+| [argon2-cffi](https://github.com/hynek/argon2-cffi) | Hash Argon2id de contraseñas | MIT |
+| [HTTPX](https://www.python-httpx.org/) | Cliente HTTP en scripts y pruebas | BSD-3-Clause |
+| [pytest](https://pytest.org/) | Pruebas automáticas | MIT |
+
+**Imágenes y diagramas:** elaborados por el equipo con PlantUML y draw.io.
+
+**Asistencia de IA:** se utilizó **Claude (Anthropic)** como apoyo para:
+- estructurar y redactar borradores de los documentos de cada fase y de este README;
+- proponer borradores de los diagramas UML y la estructura del repositorio;
+- proponer borradores de código del servidor Go (cifrado AES-256-GCM, configuración TLS, cliente HTTPS hacia FastAPI, control de acceso) y de sus pruebas, y guías de ejecución para el equipo.
+
+Todo lo generado con IA fue revisado, ejecutado y ajustado por el equipo, que puede explicar y defender cada parte (contrato de comunicación, sección 7). Declaración completa en la sección 8 de [`docs/01_Contexto_y_Seleccion_del_Sistema.pdf`](docs/01_Contexto_y_Seleccion_del_Sistema.pdf) y en cada informe de fase. Los cambios asistidos se marcan con la etiqueta `asistido-por-ia`.
+
+## 9. Autores y contribuciones
+
+| Integrante | GitHub | Aportes en la Fase 4 |
+|---|---|---|
+| Edison Santiago Yambay Fajardo (líder) | [@Snto666](https://github.com/Snto666) | Servidor Go completo (`cmd/servidor`, `internal/servidor`, `internal/modelo`, `internal/registro`), cifrado AES-256-GCM y repositorio SQLite (C-12, PS-16), control de acceso por roles (C-05), validación de entrada (C-06), configuración TLS 1.2+ (C-01), pruebas unitarias e integración del repositorio. |
+| Esteban Trujillo | [@EsTr2007](https://github.com/EsTr2007) | Servicio de autenticación FastAPI sobre TLS (`auth-service`), red e infraestructura de las dos sedes. |
+| Daniel Villareal | [@D4n13lV1ll4rr34l](https://github.com/D4n13lV1ll4rr34l) | Cliente de terminal en Go (`app-go/cmd/cliente`) y pruebas de integración. **En desarrollo.** |
+
+Las contribuciones individuales se verifican con el historial de commits (`git shortlog -sne`), los pull requests y el [tablero de tareas](https://github.com/users/Snto666/projects/1).
+
+## 10. Documentación por fase
+
+### Fase 4: Prototipo y desarrollo inicial (POO)
+
+Documento principal: [`docs/Fase4_POO_Grupo11.pdf`](docs/Fase4_POO_Grupo11.pdf) _(pendiente de subir)_
+
+Incluye las operaciones implementadas, la integración con el servicio de autenticación, las observaciones y decisiones, las pruebas con sus resultados y la bitácora. Evidencias de esta fase:
+
+| Evidencia | Archivo |
+|---|---|
+| Pruebas unitarias de Go | [`ev_go_tests.png`](docs/evidencias/ev_go_tests.png) |
+| Control de acceso (C-05) y validación (C-06) | [`ev_go_c05_c06.png`](docs/evidencias/ev_go_c05_c06.png) |
+| Integración Go ↔ FastAPI por TLS | [`ev_integracion_go_fastapi.png`](docs/evidencias/ev_integracion_go_fastapi.png) |
+| Demostración PS-16 (cifrado) | [`ev_ps16_demo.png`](docs/evidencias/ev_ps16_demo.png) |
+| Mensajes cifrados en SQLite | [`ev_ps16_sqlite.png`](docs/evidencias/ev_ps16_sqlite.png) |
+
+Registro de decisiones técnicas: [`docs/decisiones.md`](docs/decisiones.md).
+
+### Fase 3: Diseño de la solución (POO)
+
+Documento principal: [`docs/Fase3_POO_Grupo11.pdf`](docs/Fase3_POO_Grupo11.pdf) · Seguridad: [`docs/Fase3_Seguridad_Grupo11.pdf`](docs/Fase3_Seguridad_Grupo11.pdf)
+
+| Diagrama | Imagen (PNG) | Fuente editable |
+|---|---|---|
+| Arquitectura | [01_arquitectura.png](docs/uml/01_arquitectura.png) | [01_arquitectura.puml](docs/uml/01_arquitectura.puml) |
+| Componentes | [02_componentes.png](docs/uml/02_componentes.png) | [02_componentes.puml](docs/uml/02_componentes.puml) |
+| Clases (vista general) | [03_clases_general.png](docs/uml/03_clases_general.png) | [03_clases_general.drawio](docs/uml/03_clases_general.drawio) |
+| Clases del cliente | [04_clases_cliente.png](docs/uml/04_clases_cliente.png) | [04_clases_cliente.drawio](docs/uml/04_clases_cliente.drawio) |
+| Modelo compartido | [05_clases_modelo.png](docs/uml/05_clases_modelo.png) | [05_clases_modelo.drawio](docs/uml/05_clases_modelo.drawio) |
+| Clases del servidor | [06_clases_servidor.png](docs/uml/06_clases_servidor.png) | [06_clases_servidor.drawio](docs/uml/06_clases_servidor.drawio) |
+| Autenticación, almacén, registro y validación | [07_clases_servicios.png](docs/uml/07_clases_servicios.png) | [07_clases_servicios.drawio](docs/uml/07_clases_servicios.drawio) |
+| Secuencia: inicio de sesión | [08_secuencia_login.png](docs/uml/08_secuencia_login.png) | [08_secuencia_login.puml](docs/uml/08_secuencia_login.puml) |
+| Secuencia: operación protegida | [09_secuencia_operacion_protegida.png](docs/uml/09_secuencia_operacion_protegida.png) | [09_secuencia_operacion_protegida.puml](docs/uml/09_secuencia_operacion_protegida.puml) |
+
+### Fase 2: Análisis de requisitos (POO)
+
+Documento: [`docs/Fase2_POO_Grupo11.pdf`](docs/Fase2_POO_Grupo11.pdf). Contiene el objetivo de la aplicación, los actores, el alcance, la tabla de requisitos, los casos de uso, la matriz de trazabilidad y la declaración de uso de IA.
+
+- Diagrama de clases UML: [`04_Diagrama_UML_Clases_Fase2.pdf`](docs/04_Diagrama_UML_Clases_Fase2.pdf) (fuente: [`chat_empresarial.puml`](docs/uml/chat_empresarial.puml))
+- Diagrama de casos de uso: [`05_Diagrama_Casos_de_Uso.png`](docs/05_Diagrama_Casos_de_Uso.png)
+
+### Fase 1: Contexto, planificación y organización
 
 | Entregable | Archivo |
 |---|---|
@@ -87,49 +325,4 @@ cd auth-service && pytest
 | Matriz de actores, roles y responsabilidades | [`02_Matriz_Actores_Roles_Responsabilidades.pdf`](docs/02_Matriz_Actores_Roles_Responsabilidades.pdf) |
 | Contrato de comunicación del equipo | [`03_Contrato_de_Comunicacion.pdf`](docs/03_Contrato_de_Comunicacion.pdf) |
 | Diagrama de clases UML inicial | [`04_Diagrama_UML_Clases.png`](docs/04_Diagrama_UML_Clases.png) |
-| Tablero de seguimiento | _https://github.com/users/Snto666/projects/1_  |
-
-## 8. Licencia
-
-Licencia Open Source **MIT** (preliminar; se confirmará en la entrega definitiva). Ver [`LICENSE`](LICENSE).
-
-## 9. Créditos, atribuciones y uso de IA
-
-- **Código propio:** escrito por el equipo.
-- **Librerías:** biblioteca estándar de Go y FastAPI (MIT); se listarán versiones y licencias en cada fase.
-- **Imágenes y diagramas:** elaborados por el equipo.
-- **Asistencia de IA:** se utilizó **Claude (Anthropic)** como apoyo para estructurar y redactar borradores de documentos, proponer el borrador del diagrama UML y la estructura del repositorio. Todo fue revisado y validado por el equipo. Declaración completa en la sección 8 de `docs/01_Contexto_y_Seleccion_del_Sistema.pdf`. Los cambios asistidos se marcan con la etiqueta `asistido-por-ia`.
-
-## 10. Autores y contribuciones
-
-| Integrante | Rol principal | GitHub |
-|---|---|---|
-| Santiago Yambay | Líder de proyecto, servidor Go, repositorio e integración | [@Snto666](https://github.com/Snto666) |
-| Daniel Villareal | Cliente Go, interfaz y red de dos sedes | [@D4n13lV1ll4rr34l](https://github.com/D4n13lV1ll4rr34l) |
-| Esteban Trujillo | FastAPI, seguridad, estadística y Tecnología y Sociedad | [@EsTr2007](https://github.com/EsTr2007) |
-
-Las contribuciones individuales se verifican mediante el historial de commits, los pull requests y el tablero de tareas.
-
-Documento (grupo 11): [Fase2_POO_Grupo11.pdf](docs/Fase2_POO_Grupo11.pdf)
-
-Contiene el objetivo de la aplicación, los actores, el alcance, la tabla de requisitos, el diagrama de casos de uso, las fichas de casos de uso, la matriz de trazabilidad, los cambios respecto a la Fase 1 y la declaración de uso de IA.
-
-Diagramas actualizados en esta fase:
-
-- Diagrama de clases UML: [`04_Diagrama_UML_Clases_Fase2.pdf`](docs/04_Diagrama_UML_Clases_Fase2.pdf) (fuente editable: [chat_empresarial.puml](docs/uml/chat_empresarial.puml))
-- Diagrama de casos de uso: [05_Diagrama_Casos_de_Uso.png](docs/05_Diagrama_Casos_de_Uso.png)
-## Fase 3: Diseño de la solución (POO)
-
-Documento principal: [docs/Fase3_POO_Grupo11.pdf](docs/Fase3_POO_Grupo11.pdf)
-
-| Diagrama | Imagen (PNG) | Editable (draw.io) |
-|---|---|---|
-| Arquitectura | [01_arquitectura.png](docs/uml/01_arquitectura.png) | [01_arquitectura.drawio](docs/uml/01_arquitectura.drawio) |
-| Componentes | [02_componentes.png](docs/uml/02_componentes.png) | [02_componentes.drawio](docs/uml/02_componentes.drawio) |
-| Clases (vista general) | [03_clases_general.png](docs/uml/03_clases_general.png) | [03_clases_general.drawio](docs/uml/03_clases_general.drawio) |
-| Clases del cliente | [04_clases_cliente.png](docs/uml/04_clases_cliente.png) | [04_clases_cliente.drawio](docs/uml/04_clases_cliente.drawio) |
-| Modelo compartido | [05_clases_modelo.png](docs/uml/05_clases_modelo.png) | [05_clases_modelo.drawio](docs/uml/05_clases_modelo.drawio) |
-| Clases del servidor | [06_clases_servidor.png](docs/uml/06_clases_servidor.png) | [06_clases_servidor.drawio](docs/uml/06_clases_servidor.drawio) |
-| Autenticación, almacén, registro y validación | [07_clases_servicios.png](docs/uml/07_clases_servicios.png) | [07_clases_servicios.drawio](docs/uml/07_clases_servicios.drawio) |
-| Secuencia: inicio de sesión | [08_secuencia_login.png](docs/uml/08_secuencia_login.png) | [08_secuencia_login.drawio](docs/uml/08_secuencia_login.drawio) |
-| Secuencia: operación protegida | [09_secuencia_operacion_protegida.png](docs/uml/09_secuencia_operacion_protegida.png) | [09_secuencia_operacion_protegida.drawio](docs/uml/09_secuencia_operacion_protegida.drawio) |
+| Tablero de seguimiento | https://github.com/users/Snto666/projects/1 |

@@ -6,7 +6,7 @@ Aplicación cliente-servidor del chat empresarial. Cada entidad o servicio es un
 
 ```text
 cmd/servidor            # Servidor HTTPS (TLS 1.2+) y punto de entrada principal
-cmd/cliente             # Cliente de terminal del chat
+cmd/cliente             # Cliente de terminal del chat (pendiente)
 cmd/demo_ps16           # Demostración de cifrado AES-256-GCM y detección de alteración
 cmd/probar_fastapi      # Verificación en vivo por TLS contra el servicio FastAPI
 internal/modelo         # Entidades del dominio (Usuario, Mensaje, Sesion) y validación
@@ -20,11 +20,13 @@ internal/servidor       # Control de acceso/roles (C-05), límites de entrada (C
 
 ## Configuración y ejecución
 
+Requiere Go 1.26 o superior (`go.mod`). La guía completa paso a paso (certificados, FastAPI, usuarios de prueba y pruebas con `curl`) está en el [README principal](../README.md#3-instalación-y-ejecución).
+
 1. Copiar la plantilla de entorno y completar los secretos locales (nunca subir `.env` ni `certs/*.key`):
    ```bash
    cp .env.example .env
    ```
-2. Colocar en `certs/` el certificado y llave privada del servidor (`go.pem`, `go.key`) y el certificado público del servicio de autenticación (`fastapi.pem`).
+2. Generar los certificados con `sh ../scripts/certificados_red.sh` (ejecutado desde `app-go/` los deja en `certs/`). Ahí deben quedar el certificado y llave privada del servidor (`go.pem`, `go.key`) y el certificado público del servicio de autenticación (`fastapi.pem`).
 3. Ejecutar las pruebas unitarias y de seguridad:
    ```bash
    go test ./... -v

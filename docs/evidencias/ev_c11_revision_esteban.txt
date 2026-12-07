@@ -1,0 +1,12 @@
+Revisión cruzada C-11 (Esteban) - Simulación Cisco Packet Tracer (Plan B)
+Fecha: 2026-12-07
+Origen de prueba: PC-A1 (Subred de usuarios 10.10.0.0/25)
+Destino probado: R1 (10.10.0.1)
+
+1. Prueba con credenciales por defecto (admin / admin, admin / cisco):
+   Comando: ssh -l admin 10.10.0.1
+   Resultado: % Login invalid / [Connection to 10.10.0.1 closed by foreign host] -> PASA (rechaza claves por defecto).
+
+2. Prueba de restricción de acceso por subred (VLAN 99):
+   Observación: Desde la red de usuarios (10.10.0.0/25), R1 aún acepta conexiones SSH en line vty 0 4
+   porque conserva la configuración base de la Fase 2 hasta que Daniel aplique la ACL SOLO-ADMIN (sección 4.3/4.4).

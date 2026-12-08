@@ -14,6 +14,7 @@ import (
 	"github.com/Snto666/proyecto-integrador/app-go/internal/auth"
 	"github.com/Snto666/proyecto-integrador/app-go/internal/modelo"
 	"github.com/Snto666/proyecto-integrador/app-go/internal/registro"
+	"github.com/Snto666/proyecto-integrador/app-go/internal/validacion"
 )
 
 // MaxBytesCuerpo limita el tamaño de las peticiones JSON (C-06 → HTTP 413).
@@ -22,12 +23,12 @@ const MaxBytesCuerpo = 4096
 // ManejadoresHTTP agrupa las rutas REST del servidor de chat.
 type ManejadoresHTTP struct {
 	auth    autenticacion.Autenticador
-	repo    *almacen.RepositorioSQLite
+	repo    almacen.RepositorioMensajes
 	guardia *ControlAcceso
 }
 
 // NuevoManejadoresHTTP crea el conjunto de manejadores HTTP.
-func NuevoManejadoresHTTP(a autenticacion.Autenticador, repo *almacen.RepositorioSQLite) *ManejadoresHTTP {
+func NuevoManejadoresHTTP(a autenticacion.Autenticador, repo almacen.RepositorioMensajes) *ManejadoresHTTP {
 	return &ManejadoresHTTP{
 		auth:    a,
 		repo:    repo,
@@ -42,6 +43,7 @@ func (m *ManejadoresHTTP) RegistrarRutas(mux *http.ServeMux) {
 	mux.HandleFunc("/api/mensajes", m.guardia.RequiereSesion(m.enviarMensaje))
 	mux.HandleFunc("/api/historial", m.guardia.RequiereSesion(m.obtenerHistorial))
 	mux.HandleFunc("/api/admin/sesiones", m.guardia.RequiereAdmin(m.listarSesionesAdmin))
+	mux.HandleFunc("/api/admin/sesiones/{usuario}", m.guardia.RequiereAdmin(m.cerrarSesionesDeUsuario))
 }
 
 func (m *ManejadoresHTTP) iniciarSesion(w http.ResponseWriter, r *http.Request) {
@@ -64,6 +66,10 @@ func (m *ManejadoresHTTP) iniciarSesion(w http.ResponseWriter, r *http.Request) 
 	usuario := strings.TrimSpace(req.Usuario)
 	if usuario == "" || clave == "" {
 		responderError(w, http.StatusBadRequest, "Usuario y contraseña obligatorios")
+		return
+	}
+	if _, err := validacion.NombreUsuario(usuario); err != nil {
+		responderError(w, http.StatusBadRequest, "Nombre de usuario inválido")
 		return
 	}
 
@@ -129,6 +135,10 @@ func (m *ManejadoresHTTP) enviarMensaje(w http.ResponseWriter, r *http.Request) 
 		responderError(w, http.StatusBadRequest, "Destinatario obligatorio")
 		return
 	}
+	if _, err := validacion.NombreUsuario(destNombre); err != nil {
+		responderError(w, http.StatusBadRequest, "Nombre de destinatario inválido")
+		return
+	}
 
 	usr := usuarioDesdeContexto(r.Context())
 	if _, err := modelo.NuevoMensaje("tmp", usr.ID(), destNombre, req.Contenido, time.Now()); err != nil {
@@ -181,6 +191,10 @@ func (m *ManejadoresHTTP) obtenerHistorial(w http.ResponseWriter, r *http.Reques
 		responderError(w, http.StatusBadRequest, "Parámetro 'con' obligatorio")
 		return
 	}
+	if _, err := validacion.NombreUsuario(conNombre); err != nil {
+		responderError(w, http.StatusBadRequest, "Nombre de usuario inválido")
+		return
+	}
 
 	ip := ipRealCliente(r)
 	otroID, err := m.auth.BuscarUsuarioID(r.Context(), conNombre, ip)
@@ -224,6 +238,34 @@ func (m *ManejadoresHTTP) listarSesionesAdmin(w http.ResponseWriter, r *http.Req
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write(datos)
+}
+
+// cerrarSesionesDeUsuario atiende DELETE /api/admin/sesiones/{usuario} (RF-SW-02.6):
+// el administrador cierra todas las sesiones activas de otro usuario.
+func (m *ManejadoresHTTP) cerrarSesionesDeUsuario(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodDelete {
+		responderError(w, http.StatusMethodNotAllowed, "Método no permitido")
+		return
+	}
+	objetivo, err := validacion.NombreUsuario(r.PathValue("usuario"))
+	if err != nil {
+		responderError(w, http.StatusBadRequest, "Nombre de usuario inválido")
+		return
+	}
+	admin := usuarioDesdeContexto(r.Context())
+	ip := ipRealCliente(r)
+	err = m.auth.CerrarSesionesDe(r.Context(), tokenDesdeContexto(r.Context()), objetivo, ip)
+	switch {
+	case err == nil:
+		registro.Evento("sesiones_cerradas_por_admin", fmt.Sprintf("admin=%s usuario=%s ip=%s", admin.NombreUsuario(), objetivo, ip))
+		w.WriteHeader(http.StatusNoContent)
+	case errors.Is(err, auth.ErrSinSesionActiva):
+		responderError(w, http.StatusNotFound, "El usuario no tiene sesión activa")
+	case errors.Is(err, auth.ErrSesionInvalida):
+		responderError(w, http.StatusUnauthorized, "Sesión inválida o vencida")
+	default:
+		responderError(w, http.StatusServiceUnavailable, "Servicio de autenticación no disponible")
+	}
 }
 
 func leerJSONLimitado(w http.ResponseWriter, r *http.Request, destino any) bool {

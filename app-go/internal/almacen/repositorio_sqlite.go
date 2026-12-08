@@ -40,7 +40,9 @@ func NuevoRepositorioSQLite(rutaDB string, cifrador *Cifrador) (*RepositorioSQLi
 	if err := os.MkdirAll(filepath.Dir(rutaDB), 0o750); err != nil {
 		return nil, fmt.Errorf("no se pudo crear el directorio de base de datos: %w", err)
 	}
-	db, err := sql.Open("sqlite", rutaDB)
+	// busy_timeout: si otra escritura tiene la base bloqueada, espera hasta 5 s en lugar de
+	// fallar con SQLITE_BUSY (CP-32). WAL permite leer el historial mientras se escribe.
+	db, err := sql.Open("sqlite", rutaDB+"?_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)")
 	if err != nil {
 		return nil, fmt.Errorf("no se pudo abrir SQLite: %w", err)
 	}
@@ -88,17 +90,30 @@ func (r *RepositorioSQLite) GuardarMensaje(ctx context.Context, remitenteID, des
 	return id, ahora, nil
 }
 
-// ObtenerHistorial devuelve la conversación entre dos usuarios descifrando cada mensaje.
+// MaxHistorial es la cantidad de mensajes más recientes que devuelve ObtenerHistorial (RF-SW-02.3).
+const MaxHistorial = 50
+
+// RepositorioMensajes es lo que el servidor necesita de la persistencia. ManejadoresHTTP
+// depende de esta interfaz y no de SQLite, como en el diseño de la Fase 3.
+type RepositorioMensajes interface {
+	GuardarMensaje(ctx context.Context, remitenteID, destinatarioID int64, contenido string) (int64, time.Time, error)
+	ObtenerHistorial(ctx context.Context, usuarioA, usuarioB int64) ([]MensajeGuardado, error)
+}
+
+// ObtenerHistorial devuelve los últimos MaxHistorial mensajes de la conversación, en orden cronológico, entre dos usuarios descifrando cada mensaje.
 // Si un registro fue alterado, registra el incidente (C-07) y devuelve un error controlado
 // en ese elemento sin interrumpir el resto del historial ni tumbar el servidor (C-06).
 func (r *RepositorioSQLite) ObtenerHistorial(ctx context.Context, usuarioA, usuarioB int64) ([]MensajeGuardado, error) {
 	filas, err := r.db.QueryContext(ctx,
-		`SELECT id, remitente_id, destinatario_id, contenido, enviado_en
-		 FROM mensajes
-		 WHERE (remitente_id = ? AND destinatario_id = ?)
-		    OR (remitente_id = ? AND destinatario_id = ?)
-		 ORDER BY id ASC`,
-		usuarioA, usuarioB, usuarioB, usuarioA,
+		`SELECT id, remitente_id, destinatario_id, contenido, enviado_en FROM (
+		   SELECT id, remitente_id, destinatario_id, contenido, enviado_en
+		   FROM mensajes
+		   WHERE (remitente_id = ? AND destinatario_id = ?)
+		      OR (remitente_id = ? AND destinatario_id = ?)
+		   ORDER BY id DESC
+		   LIMIT ?
+		 ) ORDER BY id ASC`,
+		usuarioA, usuarioB, usuarioB, usuarioA, MaxHistorial,
 	)
 	if err != nil {
 		return nil, err

@@ -19,7 +19,7 @@ import (
 type authSimulado struct{}
 
 func (a *authSimulado) IniciarSesion(_ context.Context, usuario, clave, _ string) (*modelo.Sesion, *modelo.Usuario, error) {
-	if usuario == "ana" && clave == "Prueba-Wireshark-2026" {
+	if usuario == "ana" && clave == "clave-simulada-ana" {
 		s, _ := modelo.NuevaSesion("tok-ana", "2", time.Now().Add(time.Hour))
 		u, _ := modelo.NuevoUsuario("2", "ana", "empleado")
 		return s, u, nil
@@ -59,6 +59,13 @@ func (a *authSimulado) BuscarUsuarioID(_ context.Context, nombre, _ string) (int
 
 func (a *authSimulado) SesionesActivas(_ context.Context, _, _ string) ([]byte, error) {
 	return []byte(`[{"usuario":"ana"}]`), nil
+}
+
+func (a *authSimulado) CerrarSesionesDe(_ context.Context, _, usuario, _ string) error {
+	if usuario == "ana" {
+		return nil
+	}
+	return auth.ErrSinSesionActiva
 }
 
 func prepararServidorPrueba(t *testing.T) *http.ServeMux {
@@ -167,5 +174,55 @@ func TestFlujoMensajeCifradoEHistorial(t *testing.T) {
 	mux.ServeHTTP(rec, req)
 	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "Hola Beto desde Go") {
 		t.Fatalf("historial inesperado (%d): %s", rec.Code, rec.Body.String())
+	}
+}
+
+func peticion(mux *http.ServeMux, metodo, ruta, token, cuerpo string) *httptest.ResponseRecorder {
+	rec := httptest.NewRecorder()
+	req := httptest.NewRequest(metodo, ruta, strings.NewReader(cuerpo))
+	if token != "" {
+		req.Header.Set("Authorization", "Bearer "+token)
+	}
+	mux.ServeHTTP(rec, req)
+	return rec
+}
+
+// CP-04: el servidor rechaza nombres de usuario con formato inválido antes de llamar a FastAPI.
+func TestCP04_FormatoDeUsuario(t *testing.T) {
+	mux := prepararServidorPrueba(t)
+	casos := []struct{ metodo, ruta, token, cuerpo string }{
+		{http.MethodPost, "/api/login", "", `{"usuario":"emp<script>","contrasena":"x"}`},
+		{http.MethodPost, "/api/mensajes", "tok-ana", `{"para":"Beto Perez","contenido":"hola"}`},
+		{http.MethodGet, "/api/historial?con=a%3Bb", "tok-ana", ""},
+		{http.MethodDelete, "/api/admin/sesiones/A%3Cb", "tok-admin", ""},
+	}
+	for _, c := range casos {
+		if rec := peticion(mux, c.metodo, c.ruta, c.token, c.cuerpo); rec.Code != http.StatusBadRequest {
+			t.Errorf("%s %s: esperaba 400, obtuvo %d", c.metodo, c.ruta, rec.Code)
+		}
+	}
+	if rec := peticion(mux, http.MethodPost, "/api/login", "", `{"usuario":"ana","contrasena":"clave-simulada-ana"}`); rec.Code != http.StatusOK {
+		t.Fatalf("login válido: esperaba 200, obtuvo %d", rec.Code)
+	}
+}
+
+// CP-20 a CP-22: cerrar la sesión de otro usuario (RF-SW-02.6).
+func TestCP21_AdminCierraSesionDeOtro(t *testing.T) {
+	mux := prepararServidorPrueba(t)
+	if rec := peticion(mux, http.MethodDelete, "/api/admin/sesiones/ana", "tok-admin", ""); rec.Code != http.StatusNoContent {
+		t.Fatalf("admin: esperaba 204, obtuvo %d", rec.Code)
+	}
+	rec := peticion(mux, http.MethodDelete, "/api/admin/sesiones/beto", "tok-admin", "")
+	if rec.Code != http.StatusNotFound || !strings.Contains(rec.Body.String(), "no tiene sesión activa") {
+		t.Fatalf("sin sesión: esperaba 404 con mensaje, obtuvo %d %s", rec.Code, rec.Body.String())
+	}
+	if rec := peticion(mux, http.MethodDelete, "/api/admin/sesiones/beto", "tok-ana", ""); rec.Code != http.StatusForbidden {
+		t.Fatalf("empleado: esperaba 403, obtuvo %d", rec.Code)
+	}
+	if rec := peticion(mux, http.MethodDelete, "/api/admin/sesiones/beto", "", ""); rec.Code != http.StatusUnauthorized {
+		t.Fatalf("sin token: esperaba 401, obtuvo %d", rec.Code)
+	}
+	if rec := peticion(mux, http.MethodGet, "/api/admin/sesiones/ana", "tok-admin", ""); rec.Code != http.StatusMethodNotAllowed {
+		t.Fatalf("GET: esperaba 405, obtuvo %d", rec.Code)
 	}
 }

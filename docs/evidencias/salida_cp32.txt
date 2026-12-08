@@ -1,0 +1,1 @@
+CP-32: 20 clientes, 301 s, aceptados 6000, rechazos 0, filas nuevas en la base 6000, perdidos 0, p95 envío 14 ms, promedio 8 ms

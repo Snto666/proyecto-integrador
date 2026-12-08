@@ -1,0 +1,28 @@
+# Verificación de calidad del código (CP-30 / RNF-04), 2026-12-08 02:03 UTC, go go1.26.0
+$ gofmt -l .
+(sin salida: todos los archivos con formato)
+$ go vet ./...
+(sin salida: sin advertencias)
+$ go test -cover ./internal/...
+ok  	github.com/Snto666/proyecto-integrador/app-go/internal/almacen	0.943s	coverage: 61.0% of statements
+?   	github.com/Snto666/proyecto-integrador/app-go/internal/autenticacion	[no test files]
+ok  	github.com/Snto666/proyecto-integrador/app-go/internal/auth	0.023s	coverage: 81.5% of statements
+ok  	github.com/Snto666/proyecto-integrador/app-go/internal/seguridadtls	0.018s	coverage: 11.1% of statements
+ok  	github.com/Snto666/proyecto-integrador/app-go/internal/servidor	0.022s	coverage: 67.2% of statements
+ok  	github.com/Snto666/proyecto-integrador/app-go/internal/validacion	0.003s	coverage: 100.0% of statements
+$ go test -coverprofile=c.out -coverpkg=./internal/... ./internal/... && go tool cover -func=c.out | tail -1
+total:												(statements)			70.3%
+Paquetes internos: almacen autenticacion auth modelo registro seguridadtls servidor validacion 
+$ go test ./...   (todas las pruebas)
+?   	github.com/Snto666/proyecto-integrador/app-go/cmd/cliente	[no test files]
+?   	github.com/Snto666/proyecto-integrador/app-go/cmd/demo_ps16	[no test files]
+?   	github.com/Snto666/proyecto-integrador/app-go/cmd/probar_fastapi	[no test files]
+?   	github.com/Snto666/proyecto-integrador/app-go/cmd/servidor	[no test files]
+ok  	github.com/Snto666/proyecto-integrador/app-go/internal/almacen	0.781s
+?   	github.com/Snto666/proyecto-integrador/app-go/internal/autenticacion	[no test files]
+ok  	github.com/Snto666/proyecto-integrador/app-go/internal/auth	0.021s
+?   	github.com/Snto666/proyecto-integrador/app-go/internal/modelo	[no test files]
+?   	github.com/Snto666/proyecto-integrador/app-go/internal/registro	[no test files]
+ok  	github.com/Snto666/proyecto-integrador/app-go/internal/seguridadtls	0.009s
+ok  	github.com/Snto666/proyecto-integrador/app-go/internal/servidor	0.024s
+ok  	github.com/Snto666/proyecto-integrador/app-go/internal/validacion	0.004s

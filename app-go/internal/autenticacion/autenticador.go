@@ -15,4 +15,5 @@ type Autenticador interface {
 	CerrarSesion(ctx context.Context, token, ipCliente string) error
 	BuscarUsuarioID(ctx context.Context, nombreUsuario, ipCliente string) (int64, error)
 	SesionesActivas(ctx context.Context, tokenAdmin, ipCliente string) ([]byte, error)
+	CerrarSesionesDe(ctx context.Context, tokenAdmin, usuario, ipCliente string) error
 }

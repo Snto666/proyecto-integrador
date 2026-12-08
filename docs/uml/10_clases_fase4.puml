@@ -1,0 +1,231 @@
+@startuml 10_clases_fase4
+' Diagrama de clases de la Fase 4 (POO, Grupo 11): refleja el código de app-go en la rama main.
+' + exportado (público), - no exportado (privado). En Go cada "clase" es un struct con métodos;
+' las interfaces se cumplen de forma implícita; no hay herencia (composición + interfaces).
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+hide empty members
+
+package "internal/modelo" {
+  class Usuario {
+    - id : string
+    - nombreUsuario : string
+    - rol : string
+    + NuevoUsuario(id, nombreUsuario, rol string) (*Usuario, error)
+    + ID() string
+    + NombreUsuario() string
+    + Rol() string
+    + EsAdmin() bool
+  }
+  class Sesion {
+    - token : string
+    - usuarioID : string
+    - expiraEn : time.Time
+    + NuevaSesion(token, usuarioID string, expiraEn time.Time) (*Sesion, error)
+    + Token() string
+    + UsuarioID() string
+    + EsValida() bool
+  }
+  class Mensaje {
+    - id : string
+    - remitenteID : string
+    - destinatarioID : string
+    - contenido : string
+    - enviadoEn : time.Time
+    + NuevoMensaje(id, remitenteID, destinatarioID, contenido string, enviadoEn time.Time) (*Mensaje, error)
+    + ID() string
+    + RemitenteID() string
+    + DestinatarioID() string
+    + Contenido() string
+    + EnviadoEn() time.Time
+    + Validar() error
+  }
+}
+
+package "internal/autenticacion" {
+  interface Autenticador <<interface>> {
+    + IniciarSesion(ctx, usuario, clave, ipCliente string) (*Sesion, *Usuario, error)
+    + ValidarToken(ctx, token, ipCliente string) (*Sesion, *Usuario, error)
+    + CerrarSesion(ctx, token, ipCliente string) error
+    + BuscarUsuarioID(ctx, nombreUsuario, ipCliente string) (int64, error)
+    + SesionesActivas(ctx, tokenAdmin, ipCliente string) ([]byte, error)
+  }
+}
+
+package "internal/auth" {
+  class AdaptadorDominio <<Adaptador>> {
+    - api : *AutenticadorFastAPI
+    + NuevoAdaptadorDominio(api *AutenticadorFastAPI) *AdaptadorDominio
+    + IniciarSesion(ctx, usuario, clave, ipCliente string) (*modelo.Sesion, *modelo.Usuario, error)
+    + ValidarToken(ctx, token, ipCliente string) (*modelo.Sesion, *modelo.Usuario, error)
+    + CerrarSesion(ctx, token, ipCliente string) error
+    + BuscarUsuarioID(ctx, nombreUsuario, ipCliente string) (int64, error)
+    + SesionesActivas(ctx, tokenAdmin, ipCliente string) ([]byte, error)
+  }
+  class AutenticadorFastAPI {
+    - urlBase : string
+    - claveServicio : string
+    - http : *http.Client
+    + NuevoAutenticadorFastAPI(urlBase, claveServicio, rutaCertFastAPI string) (*AutenticadorFastAPI, error)
+    + IniciarSesion(ctx, usuario, contrasena, ipCliente string) (*auth.Sesion, error)
+    + ValidarSesion(ctx, token, ipCliente string) (*auth.Sesion, error)
+    + CerrarSesion(ctx, token, ipCliente string) error
+    + BuscarUsuarioID(ctx, nombreUsuario, ipCliente string) (int64, error)
+    + SesionesActivas(ctx, tokenAdmin, ipCliente string) ([]byte, error)
+    - llamar(ctx, metodo, ruta, ipCliente, bearer string, cuerpo, destino any) (int, error)
+  }
+  class "Sesion (DTO JSON)" as AuthSesion {
+    + Token : string
+    + UsuarioID : int64
+    + NombreUsuario : string
+    + Rol : string
+    + ExpiraEn : float64
+  }
+  note bottom of AuthSesion
+    Errores: ErrCredencialesInvalidas (401), ErrCuentaBloqueada (423),
+    ErrSesionInvalida (401), ErrUsuarioNoEncontrado (404),
+    ErrAutenticacionCaida (503)
+  end note
+}
+
+package "internal/servidor" {
+  class ManejadoresHTTP {
+    - auth : autenticacion.Autenticador
+    - repo : *almacen.RepositorioSQLite
+    - guardia : *ControlAcceso
+    + NuevoManejadoresHTTP(a Autenticador, repo *RepositorioSQLite) *ManejadoresHTTP
+    + RegistrarRutas(mux *http.ServeMux)
+    - iniciarSesion(w, r)
+    - cerrarSesion(w, r)
+    - enviarMensaje(w, r)
+    - obtenerHistorial(w, r)
+    - listarSesionesAdmin(w, r)
+  }
+  class ControlAcceso {
+    - auth : autenticacion.Autenticador
+    + NuevoControlAcceso(a Autenticador) *ControlAcceso
+    + RequiereSesion(siguiente http.HandlerFunc) http.HandlerFunc
+    + RequiereAdmin(siguiente http.HandlerFunc) http.HandlerFunc
+  }
+}
+
+package "internal/almacen" {
+  class RepositorioSQLite {
+    - db : *sql.DB
+    - cifrador : *Cifrador
+    + NuevoRepositorioSQLite(rutaDB string, cifrador *Cifrador) (*RepositorioSQLite, error)
+    + GuardarMensaje(ctx, remitenteID, destinatarioID int64, contenido string) (int64, time.Time, error)
+    + ObtenerHistorial(ctx, usuarioA, usuarioB int64) ([]MensajeGuardado, error)
+    + Cerrar() error
+  }
+  class Cifrador {
+    - aead : cipher.AEAD
+    + NuevoCifrador(clave []byte) (*Cifrador, error)
+    + NuevoCifradorDesdeEntorno(variable string) (*Cifrador, error)
+    + Cifrar(texto string, remitenteID, destinatarioID int64) ([]byte, error)
+    + Descifrar(guardado []byte, remitenteID, destinatarioID int64) (string, error)
+  }
+  class MensajeGuardado {
+    + ID : int64
+    + RemitenteID : int64
+    + DestinatarioID : int64
+    + Contenido : string
+    + EnviadoEn : int64
+    + Error : string
+  }
+}
+
+package "internal/registro" {
+  class registro <<funciones del paquete>> {
+    + Evento(tipo, detalle string)
+  }
+}
+
+package "internal/seguridadtls" {
+  class seguridadtls <<funciones del paquete>> {
+    + ConfigServidor() *tls.Config
+    + ClienteHTTPConCA(rutaCertificado string, espera time.Duration) (*http.Client, error)
+  }
+}
+
+package "cmd/cliente" {
+  class main <<funciones de cmd/cliente>> {
+    + main()
+    - nuevoClienteHTTPS(rutaCA string) (*http.Client, error)
+    - peticionJSON(client *http.Client, metodo, rawURL, token string, bodyObj any) (int, []byte, error)
+    - leerLinea(reader *bufio.Reader, etiqueta string) (string, error)
+    - leerContrasena(reader *bufio.Reader, etiqueta string) (string, error)
+    - mostrarMenu(s *sesion)
+    - mostrarError(status int, data []byte)
+    - iniciarSesion(c *http.Client, base string, r *bufio.Reader, s *sesion) error
+    - enviarMensaje(c *http.Client, base string, r *bufio.Reader, s *sesion) error
+    - verHistorial(c *http.Client, base string, r *bufio.Reader, s *sesion) error
+    - verSesiones(c *http.Client, base string, s *sesion)
+    - cerrarSesion(c *http.Client, base string, s *sesion)
+    - revisarSesion(status int, s *sesion)
+  }
+  class sesion {
+    - token : string
+    - usuarioID : int64
+    - nombreUsuario : string
+    - rol : string
+    - activa() bool
+    - esAdmin() bool
+    - cerrar()
+  }
+  class loginRequest {
+    + Usuario : string
+    + Contrasena : string
+  }
+  class loginResponse {
+    + Token : string
+    + UsuarioID : json.RawMessage
+    + NombreUsuario : string
+    + Rol : string
+    - idUsuario() int64
+  }
+  class mensajeRequest {
+    + Para : string
+    + Contenido : string
+  }
+  class mensajeHistorial {
+    + ID : int64
+    + RemitenteID : int64
+    + DestinatarioID : int64
+    + Contenido : string
+    + EnviadoEn : int64
+    + Error : string
+  }
+  class sesionActiva {
+    + Usuario : string
+    + Inicio : float64
+    + Origen : string
+  }
+}
+main --> sesion : guarda
+main ..> loginRequest : envía
+main ..> loginResponse : decodifica
+main ..> mensajeRequest : envía
+main ..> mensajeHistorial : decodifica
+main ..> sesionActiva : decodifica
+main --> ManejadoresHTTP : HTTPS + Bearer (TLS 1.2+)
+
+AdaptadorDominio ..|> Autenticador : implementa
+AdaptadorDominio o--> AutenticadorFastAPI : envuelve
+AutenticadorFastAPI ..> AuthSesion : decodifica JSON
+AutenticadorFastAPI ..> seguridadtls : TLS 1.2+
+AdaptadorDominio ..> Sesion : crea
+AdaptadorDominio ..> Usuario : crea
+ManejadoresHTTP *--> ControlAcceso : contiene
+ManejadoresHTTP --> Autenticador : usa
+ControlAcceso --> Autenticador : valida cada petición
+ManejadoresHTTP --> RepositorioSQLite : usa
+ManejadoresHTTP ..> Mensaje : Validar()
+RepositorioSQLite *--> Cifrador : contiene
+RepositorioSQLite ..> MensajeGuardado : devuelve
+RepositorioSQLite ..> registro : mensaje_alterado
+ControlAcceso ..> registro : acceso_admin_denegado
+ManejadoresHTTP ..> registro : mensaje_enviado
+Autenticador ..> Sesion
+Autenticador ..> Usuario
+@enduml

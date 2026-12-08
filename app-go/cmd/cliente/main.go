@@ -185,7 +185,7 @@ func mostrarMenu(s *sesion) {
 	fmt.Printf("Usuario: %s (%s)\n", s.nombreUsuario, s.rol)
 	fmt.Println("2) Enviar mensaje   3) Ver historial   5) Cerrar sesión   0) Salir")
 	if s.esAdmin() {
-		fmt.Println("4) Ver sesiones activas (administrador)")
+		fmt.Println("4) Ver sesiones activas (administrador)   6) Cerrar sesiones de un usuario (administrador)")
 	}
 }
 
@@ -322,6 +322,34 @@ func verSesiones(c *http.Client, base string, s *sesion) {
 	}
 }
 
+// cerrarSesionesDe permite al administrador cerrar todas las sesiones de otro usuario (RF-SW-02.6).
+func cerrarSesionesDe(c *http.Client, base string, r *bufio.Reader, s *sesion) error {
+	usuario, err := leerLinea(r, "Usuario cuyas sesiones se cerrarán: ")
+	if err != nil {
+		return err
+	}
+	if usuario == "" {
+		fmt.Println("ERROR: Debe escribir el nombre de un usuario.")
+		return nil
+	}
+	if usuario == s.nombreUsuario {
+		fmt.Println("ERROR: Para cerrar su propia sesión use la opción 5.")
+		return nil
+	}
+	status, data, err := peticionJSON(c, http.MethodDelete, base+"/api/admin/sesiones/"+url.PathEscape(usuario), s.token, nil)
+	if err != nil {
+		errorDeConexion(err)
+		return nil
+	}
+	if status != http.StatusNoContent && status != http.StatusOK {
+		revisarSesion(status, s)
+		mostrarError(status, data)
+		return nil
+	}
+	fmt.Printf("OK: Se cerraron las sesiones de %s.\n", usuario)
+	return nil
+}
+
 func cerrarSesion(c *http.Client, base string, s *sesion) {
 	status, data, err := peticionJSON(c, http.MethodPost, base+"/api/logout", s.token, nil)
 	if err != nil {
@@ -387,6 +415,8 @@ func main() {
 			err = verHistorial(httpClient, baseURL, reader, &s)
 		case op == "4" && s.esAdmin():
 			verSesiones(httpClient, baseURL, &s)
+		case op == "6" && s.esAdmin():
+			err = cerrarSesionesDe(httpClient, baseURL, reader, &s)
 		case op == "5" && s.activa():
 			cerrarSesion(httpClient, baseURL, &s)
 		default:

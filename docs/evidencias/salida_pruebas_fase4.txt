@@ -1,0 +1,72 @@
+Servidor: https://127.0.0.1:8080  | inicio 2026-12-08T01:57:38.077+00:00
+CP-01  | PASA  | códigos [200, 201, 200, 201, 200, 201] (3 logins + 3 envíos)
+CP-02  | PASA  | 401 «Credenciales inválidas»
+CP-03  | PASA  | 401 «Credenciales inválidas»; diferencia de tiempo promedio 3 ms (10+10 intentos)
+CP-04  | PASA  | directo al servidor: códigos [400, 400, 400, 400] (vacíos x3, caracteres no permitidos x1)
+CP-05  | PASA  | 5 fallidos [423, 423, 423, 423, 423]; intento 6 con la clave correcta: 423 «Cuenta bloqueada temporalmente» (falta medir los 5 min)
+CP-07  | PASA  | códigos [201, 201, 201] para 1, 500 y 1000 caracteres; historial +3
+CP-08  | PASA  | 404 «Destinatario no encontrado»; historial +0
+CP-09  | PASA  | vacío 400, 1001 car. 400 «Mensaje inválido: debe tener entre 1 y 1000 caracteres»; filas nuevas 0
+CP-10  | PASA  | 401 «Token de sesión requerido»; filas nuevas 0
+CP-12  | FALLA | GET /api/mensajes/pendientes -> 404
+CP-11  | FALLA | GET /api/vivo -> 404
+CP-13  | PASA  | devolvió 50 mensajes (esperado 50), orden cronológico sí, 5 ms
+CP-14  | PASA  | mensajes ajenos devueltos: 0 en 20 consultas (10 normales + 10 con usuario=empleado1)
+CP-15  | PASA  | noexiste -> 404 «Usuario no encontrado»; sin conversación -> 200 lista de 0
+CP-16  | PASA  | logout 204; luego 10/10 respuestas 401
+CP-18  | FALLA | 15/18 respuestas 401; otras: /api/mensajes/pendientes 404
+CP-19  | PASA  | 200; campos: ['inicio', 'origen', 'usuario']; contiene 'token': False
+CP-20  | PASA  | ver sesiones: 10/10 con 403; cerrar sesión de otro: códigos [403]
+CP-21  | PASA  | DELETE /api/admin/sesiones/ana.lopez -> 204
+CP-22  | PASA  | DELETE /api/admin/sesiones/noexiste -> 404 «El usuario no tiene sesión activa»
+CP-24  | PASA  | http:// sin cifrar: respondió 400 (sin datos de la API); TLS 1.1: rechazada (falta la captura de Wireshark)
+CP-25  | PASA  | 20/20 rechazadas con 400/413 (códigos [400, 413]); petición válida después: 201
+CP-28  | PASA  | envío p95 5 ms (100); login prom. 85 ms (30); historial prom. 5 ms, máx 7 ms (30)
+Servidor: https://127.0.0.1:8080  | inicio 2026-12-08T01:57:44.953+00:00
+CP-01  | PASA  | códigos [200, 201, 200, 201, 200, 201] (3 logins + 3 envíos)
+CP-02  | PASA  | 401 «Credenciales inválidas»
+CP-03  | PASA  | 401 «Credenciales inválidas»; diferencia de tiempo promedio 3 ms (10+10 intentos)
+CP-04  | PASA  | directo al servidor: códigos [400, 400, 400, 400] (vacíos x3, caracteres no permitidos x1)
+CP-05  | PASA  | 5 fallidos [423, 423, 423, 423, 423]; intento 6 con la clave correcta: 423 «Cuenta bloqueada temporalmente» (falta medir los 5 min)
+CP-07  | PASA  | códigos [201, 201, 201] para 1, 500 y 1000 caracteres; historial +3
+CP-08  | PASA  | 404 «Destinatario no encontrado»; historial +0
+CP-09  | PASA  | vacío 400, 1001 car. 400 «Mensaje inválido: debe tener entre 1 y 1000 caracteres»; filas nuevas 0
+CP-10  | PASA  | 401 «Token de sesión requerido»; filas nuevas 0
+CP-12  | FALLA | GET /api/mensajes/pendientes -> 404
+CP-11  | FALLA | GET /api/vivo -> 404
+CP-13  | PASA  | devolvió 50 mensajes (esperado 50), orden cronológico sí, 4 ms
+CP-14  | PASA  | mensajes ajenos devueltos: 0 en 20 consultas (10 normales + 10 con usuario=empleado1)
+CP-15  | PASA  | noexiste -> 404 «Usuario no encontrado»; sin conversación -> 200 lista de 0
+CP-16  | PASA  | logout 204; luego 10/10 respuestas 401
+CP-18  | FALLA | 15/18 respuestas 401; otras: /api/mensajes/pendientes 404
+CP-19  | PASA  | 200; campos: ['inicio', 'origen', 'usuario']; contiene 'token': False
+CP-20  | PASA  | ver sesiones: 10/10 con 403; cerrar sesión de otro: códigos [403]
+CP-21  | PASA  | DELETE /api/admin/sesiones/ana.lopez -> 204
+CP-22  | PASA  | DELETE /api/admin/sesiones/noexiste -> 404 «El usuario no tiene sesión activa»
+CP-24  | PASA  | http:// sin cifrar: respondió 400 (sin datos de la API); TLS 1.1: rechazada (falta la captura de Wireshark)
+CP-25  | PASA  | 20/20 rechazadas con 400/413 (códigos [400, 413]); petición válida después: 201
+CP-28  | PASA  | envío p95 6 ms (100); login prom. 77 ms (30); historial prom. 4 ms, máx 6 ms (30)
+Servidor: https://127.0.0.1:8080  | inicio 2026-12-08T01:57:51.370+00:00
+CP-01  | PASA  | códigos [200, 201, 200, 201, 200, 201] (3 logins + 3 envíos)
+CP-02  | PASA  | 401 «Credenciales inválidas»
+CP-03  | PASA  | 401 «Credenciales inválidas»; diferencia de tiempo promedio 5 ms (10+10 intentos)
+CP-04  | PASA  | directo al servidor: códigos [400, 400, 400, 400] (vacíos x3, caracteres no permitidos x1)
+CP-05  | PASA  | 5 fallidos [423, 423, 423, 423, 423]; intento 6 con la clave correcta: 423 «Cuenta bloqueada temporalmente» (falta medir los 5 min)
+CP-07  | PASA  | códigos [201, 201, 201] para 1, 500 y 1000 caracteres; historial +3
+CP-08  | PASA  | 404 «Destinatario no encontrado»; historial +0
+CP-09  | PASA  | vacío 400, 1001 car. 400 «Mensaje inválido: debe tener entre 1 y 1000 caracteres»; filas nuevas 0
+CP-10  | PASA  | 401 «Token de sesión requerido»; filas nuevas 0
+CP-12  | FALLA | GET /api/mensajes/pendientes -> 404
+CP-11  | FALLA | GET /api/vivo -> 404
+CP-13  | PASA  | devolvió 50 mensajes (esperado 50), orden cronológico sí, 3 ms
+CP-14  | PASA  | mensajes ajenos devueltos: 0 en 20 consultas (10 normales + 10 con usuario=empleado1)
+CP-15  | PASA  | noexiste -> 404 «Usuario no encontrado»; sin conversación -> 200 lista de 0
+CP-16  | PASA  | logout 204; luego 10/10 respuestas 401
+CP-18  | FALLA | 15/18 respuestas 401; otras: /api/mensajes/pendientes 404
+CP-19  | PASA  | 200; campos: ['inicio', 'origen', 'usuario']; contiene 'token': False
+CP-20  | PASA  | ver sesiones: 10/10 con 403; cerrar sesión de otro: códigos [403]
+CP-21  | PASA  | DELETE /api/admin/sesiones/ana.lopez -> 204
+CP-22  | PASA  | DELETE /api/admin/sesiones/noexiste -> 404 «El usuario no tiene sesión activa»
+CP-24  | PASA  | http:// sin cifrar: respondió 400 (sin datos de la API); TLS 1.1: rechazada (falta la captura de Wireshark)
+CP-25  | PASA  | 20/20 rechazadas con 400/413 (códigos [400, 413]); petición válida después: 201
+CP-28  | PASA  | envío p95 6 ms (100); login prom. 81 ms (30); historial prom. 4 ms, máx 6 ms (30)

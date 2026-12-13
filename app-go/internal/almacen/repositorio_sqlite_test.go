@@ -86,3 +86,44 @@ func TestEscriturasSimultaneasSinErrores(t *testing.T) {
 		t.Fatalf("se esperaban 400 filas, hay %d", n)
 	}
 }
+
+// CP-12: los mensajes recibidos sin conexión se entregan una sola vez y en orden.
+func TestPendientesSeEntreganUnaVez(t *testing.T) {
+	repo := nuevoRepoPrueba(t)
+	ctx := context.Background()
+	for i := 1; i <= 3; i++ {
+		if _, _, err := repo.GuardarMensajeDe(ctx, 2, "ana", 3, fmt.Sprintf("pendiente %d", i)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	idVivo, _, err := repo.GuardarMensajeDe(ctx, 2, "ana", 3, "entregado en vivo")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := repo.MarcarEntregado(ctx, idVivo); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := repo.GuardarMensajeDe(ctx, 3, "beto", 2, "para ana"); err != nil {
+		t.Fatal(err)
+	}
+
+	p, err := repo.TomarPendientes(ctx, 3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(p) != 3 {
+		t.Fatalf("esperaba 3 pendientes para beto, obtuvo %d", len(p))
+	}
+	for i, m := range p {
+		if m.Contenido != fmt.Sprintf("pendiente %d", i+1) || m.Remitente != "ana" {
+			t.Fatalf("pendiente %d inesperado: %+v", i, m)
+		}
+	}
+	p, err = repo.TomarPendientes(ctx, 3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(p) != 0 {
+		t.Fatalf("la segunda consulta no debe repetir mensajes, obtuvo %d", len(p))
+	}
+}

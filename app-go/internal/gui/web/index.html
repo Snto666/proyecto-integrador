@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat corporativo · Grupo 11</title>
+<link rel="stylesheet" href="estilos.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="saltar" href="#principal">Saltar al contenido</a>
+
+<header class="cabecera">
+  <h1>Chat corporativo</h1>
+  <div id="datos-usuario" class="datos-usuario" hidden>
+    <span id="texto-usuario"></span>
+    <button type="button" id="boton-cerrar-sesion" class="boton secundario">Cerrar sesión</button>
+  </div>
+</header>
+
+<nav id="menu" class="menu" aria-label="Operaciones" hidden>
+  <ul>
+    <li><button type="button" class="boton-menu" data-pantalla="enviar">Enviar mensaje</button></li>
+    <li><button type="button" class="boton-menu" data-pantalla="historial">Ver historial</button></li>
+    <li><button type="button" class="boton-menu" data-pantalla="vivo">Mensajes en vivo</button></li>
+    <li id="item-menu-sesiones" hidden><button type="button" class="boton-menu" data-pantalla="sesiones">Ver sesiones activas</button></li>
+  </ul>
+</nav>
+
+<div id="alerta" class="alerta" role="alert" aria-live="assertive" hidden>
+  <p id="alerta-texto"></p>
+  <button type="button" id="boton-cerrar-aviso" class="boton secundario">Cerrar aviso</button>
+</div>
+
+<main id="principal">
+  <section id="pantalla-login" class="pantalla" aria-labelledby="titulo-login">
+    <h2 id="titulo-login" tabindex="-1">Iniciar sesión</h2>
+    <form id="form-login" novalidate>
+      <label for="login-usuario">Usuario</label>
+      <input id="login-usuario" name="usuario" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      <label for="login-contrasena">Contraseña</label>
+      <input id="login-contrasena" name="contrasena" type="password" autocomplete="current-password" required>
+      <button type="submit" class="boton">Iniciar sesión</button>
+    </form>
+  </section>
+
+  <section id="pantalla-enviar" class="pantalla" aria-labelledby="titulo-enviar" hidden>
+    <h2 id="titulo-enviar" tabindex="-1">Enviar mensaje</h2>
+    <form id="form-enviar" novalidate>
+      <label for="enviar-para">Destinatario (usuario)</label>
+      <input id="enviar-para" name="para" type="text" autocapitalize="none" spellcheck="false" required>
+      <label for="enviar-contenido">Mensaje</label>
+      <textarea id="enviar-contenido" name="contenido" rows="5" maxlength="1000" aria-describedby="enviar-contador" required></textarea>
+      <p id="enviar-contador" class="ayuda">0 de 1000 caracteres</p>
+      <button type="submit" class="boton">Enviar mensaje</button>
+    </form>
+  </section>
+
+  <section id="pantalla-historial" class="pantalla" aria-labelledby="titulo-historial" hidden>
+    <h2 id="titulo-historial" tabindex="-1">Ver historial</h2>
+    <form id="form-historial" novalidate>
+      <label for="historial-con">Conversación con (usuario)</label>
+      <input id="historial-con" name="con" type="text" autocapitalize="none" spellcheck="false" required>
+      <button type="submit" class="boton">Ver historial</button>
+    </form>
+    <ol id="lista-historial" class="lista-mensajes" aria-label="Mensajes de la conversación"></ol>
+  </section>
+
+  <section id="pantalla-vivo" class="pantalla" aria-labelledby="titulo-vivo" hidden>
+    <h2 id="titulo-vivo" tabindex="-1">Mensajes en vivo</h2>
+    <p>Estado del canal: <strong id="estado-canal">desconectado</strong></p>
+    <button type="button" id="boton-pendientes" class="boton">Ver mensajes pendientes</button>
+    <h3>Mensajes recibidos</h3>
+    <ol id="lista-vivo" class="lista-mensajes" aria-live="polite" aria-label="Mensajes recibidos"></ol>
+  </section>
+
+  <section id="pantalla-sesiones" class="pantalla" aria-labelledby="titulo-sesiones" hidden>
+    <h2 id="titulo-sesiones" tabindex="-1">Ver sesiones activas</h2>
+    <button type="button" id="boton-actualizar-sesiones" class="boton">Actualizar sesiones</button>
+    <table class="tabla">
+      <caption>Sesiones abiertas en el servicio de autenticación</caption>
+      <thead><tr><th scope="col">Usuario</th><th scope="col">Inicio</th><th scope="col">Origen</th></tr></thead>
+      <tbody id="tabla-sesiones"></tbody>
+    </table>
+    <form id="form-cerrar-de" novalidate>
+      <label for="cerrar-de-usuario">Cerrar las sesiones del usuario</label>
+      <input id="cerrar-de-usuario" name="usuario" type="text" autocapitalize="none" spellcheck="false" required>
+      <button type="submit" class="boton peligro">Cerrar sesiones del usuario</button>
+    </form>
+  </section>
+</main>
+</body>
+</html>

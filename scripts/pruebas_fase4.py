@@ -48,6 +48,52 @@ def err(r):
     except Exception:
         return r.text[:60]
 
+def canal_en_vivo(token, accion, espera=5):
+    """Abre GET /api/vivo como WebSocket sobre TLS, ejecuta accion() y lee el primer mensaje."""
+    import base64, urllib.parse
+    u = urllib.parse.urlparse(URL)
+    ctx = ssl.create_default_context(cafile=CA)
+    crudo = socket.create_connection((u.hostname, u.port or 443), timeout=espera)
+    s = ctx.wrap_socket(crudo, server_hostname=u.hostname)
+    clave = base64.b64encode(os.urandom(16)).decode()
+    s.sendall((f"GET /api/vivo HTTP/1.1\r\nHost: {u.netloc}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
+               f"Sec-WebSocket-Key: {clave}\r\nSec-WebSocket-Version: 13\r\nAuthorization: Bearer {token}\r\n\r\n").encode())
+    cab = b""
+    while b"\r\n\r\n" not in cab:
+        trozo = s.recv(1024)
+        if not trozo:
+            break
+        cab += trozo
+    codigo = int(cab.split(b" ")[1]) if cab else 0
+    if codigo != 101:
+        s.close()
+        return codigo, None, 0
+    resto = cab.split(b"\r\n\r\n", 1)[1]
+    t = time.perf_counter()
+    accion()
+    def leer(n):
+        nonlocal resto
+        while len(resto) < n:
+            resto += s.recv(4096)
+        d, resto = resto[:n], resto[n:]
+        return d
+    try:
+        while True:
+            b0, b1 = leer(2)
+            largo = b1 & 0x7F
+            if largo == 126:
+                largo = int.from_bytes(leer(2), "big")
+            elif largo == 127:
+                largo = int.from_bytes(leer(8), "big")
+            datos = leer(largo)
+            if b0 & 0x0F == 1:
+                dt = time.perf_counter() - t
+                return codigo, json.loads(datos).get("contenido"), dt
+    except (socket.timeout, OSError):
+        return codigo, None, 0
+    finally:
+        s.close()
+
 def login(u, c=CLAVE):
     r, dt = req("POST", "/api/login", json={"usuario": u, "contrasena": c})
     return (r.json()["token"] if r.status_code == 200 else None), r, dt
@@ -130,11 +176,20 @@ def modo_normal():
     r, _ = req("POST", "/api/mensajes", json={"para": "ana.lopez", "contenido": "sin sesión"})
     nuevas = nuevos(t1, "ana.lopez", antes)
     rep("CP-10", f"{r.status_code} «{err(r)}»; filas nuevas {nuevas}", r.status_code == 401 and nuevas == 0)
-    # CP-11 / CP-12: rutas del diseño
-    r, _ = req("GET", "/api/mensajes/pendientes", t1)
-    rep("CP-12", f"GET /api/mensajes/pendientes -> {r.status_code}", r.status_code == 200)
-    r, _ = req("GET", "/api/vivo", t1)
-    rep("CP-11", f"GET /api/vivo -> {r.status_code}", r.status_code == 101)
+    # CP-12: sin canal en vivo, el mensaje queda pendiente y se entrega una sola vez
+    req("GET", "/api/mensajes/pendientes", t1)  # vacía lo acumulado por pruebas anteriores
+    texto12 = f"CP-12 pendiente {time.time():.0f}"
+    enviar(tc, "empleado1", texto12)
+    r1, _ = req("GET", "/api/mensajes/pendientes", t1)
+    r2, _ = req("GET", "/api/mensajes/pendientes", t1)
+    p1 = [m.get("contenido") for m in r1.json()] if r1.status_code == 200 else []
+    p2 = [m.get("contenido") for m in r2.json()] if r2.status_code == 200 else []
+    rep("CP-12", f"1.a consulta {r1.status_code} con {len(p1)} pendiente(s), incluye el enviado: {texto12 in p1}; "
+        f"2.a consulta {len(p2)} pendiente(s)", r1.status_code == 200 and texto12 in p1 and texto12 not in p2)
+    # CP-11: con el canal en vivo (wss) abierto, el mensaje llega sin consultar nada
+    codigo, recibido, dt = canal_en_vivo(t1, lambda: enviar(tc, "empleado1", "CP-11 en vivo"))
+    rep("CP-11", f"GET /api/vivo -> {codigo}; mensaje recibido por wss: {recibido!r} en {dt*1000:.0f} ms",
+        codigo == 101 and recibido == "CP-11 en vivo")
     # CP-13: conversación con 60 mensajes
     hist0 = len(historial(tc, "empleado1")[0])
     for i in range(60 - hist0):

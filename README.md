@@ -3,7 +3,7 @@
 > Plataforma empresarial distribuida entre dos sedes que integra **Redes, Desarrollo de Software (Go) y Seguridad Informática**, con validación estadística y análisis socio-tecnológico.
 > UIDE · Escuela de Ciencias de la Computación · Ingeniería en Sistemas de Información · Periodo Septiembre 2026 – Enero 2027.
 
-**Estado actual:** Fase 4 (Prototipo y desarrollo inicial). El servidor de chat en Go y el servicio de autenticación FastAPI funcionan y se comunican por HTTPS. El cliente de terminal en Go (`app-go/cmd/cliente`) está **en desarrollo**; mientras tanto el servidor se prueba con `curl` (ver sección 3.4).
+**Estado actual:** entrega final. El servidor de chat en Go y el servicio de autenticación FastAPI se comunican por HTTPS. Se puede usar el chat desde el cliente de terminal (`app-go/cmd/cliente`) o desde la interfaz gráfica (`app-go/cmd/gui`, sección 4). Los mensajes llegan en vivo por un canal WebSocket sobre TLS y, si el destinatario no está conectado, quedan como pendientes (RF-SW-02.2).
 
 ## Video de presentación (Fase 1)
 
@@ -15,8 +15,9 @@ Una empresa abrió una segunda sede y necesita comunicar a su personal de forma 
 
 ```text
  Cliente (empleado / admin)                 Servidor de chat (Go)                    Servicio de autenticación (FastAPI)
- cmd/cliente o curl          ── HTTPS ──▶   10.10.0.194:8080           ── HTTPS ──▶  10.10.0.195:8000
- Authorization: Bearer <token>              ControlAcceso (roles, C-05)               Argon2id, sesiones, bloqueo,
+ cmd/cliente o cmd/gui       ── HTTPS ──▶   10.10.0.194:8080           ── HTTPS ──▶  10.10.0.195:8000
+ Authorization: Bearer <token> ◀── wss ───  Canal en vivo (HubConexiones)            Argon2id, sesiones, bloqueo,
+                                            ControlAcceso (roles, C-05)
                                             Validación de entrada (C-06)              límites de peticiones
                                             Mensajes cifrados AES-256-GCM             X-Service-Key + X-Origen-Cliente
                                             en SQLite (C-12)
@@ -36,7 +37,10 @@ Una empresa abrió una segunda sede y necesita comunicar a su personal de forma 
 | POST | `/api/logout` | Con sesión | Cierra la sesión del token (204). |
 | POST | `/api/mensajes` | Con sesión | Envía `{"para","contenido"}`; el contenido debe tener entre 1 y 1000 caracteres. |
 | GET | `/api/historial?con=<usuario>` | Con sesión | Devuelve solo la conversación entre el usuario de la sesión y `con`. |
+| GET | `/api/mensajes/pendientes` | Con sesión | Devuelve los mensajes que llegaron mientras el usuario no tenía el canal en vivo abierto y los marca como entregados (RF-SW-02.2). |
+| GET | `/api/vivo` | Con sesión | Cambia la conexión a WebSocket (`wss`, respuesta 101). Mientras esté abierta, cada mensaje nuevo para el usuario llega por ahí (RF-SW-02.2). |
 | GET | `/api/admin/sesiones` | Rol `administrador` | Lista las sesiones activas (sin mostrar tokens). Un empleado recibe 403. |
+| DELETE | `/api/admin/sesiones/{usuario}` | Rol `administrador` | Cierra todas las sesiones de otro usuario y su canal en vivo (204). |
 
 Cuerpos de más de 4096 bytes se rechazan con 413.
 
@@ -47,7 +51,8 @@ Cuerpos de más de 4096 bytes se rechazan con 413.
 | Go | **1.26** o superior (lo exige `app-go/go.mod`). Con una versión anterior, `GOTOOLCHAIN=auto` descarga la correcta automáticamente. |
 | Python | 3.10 o superior (servicio FastAPI) |
 | OpenSSL | Para generar los certificados de laboratorio |
-| curl | Para probar el servidor mientras el cliente de terminal no está listo |
+| curl | Opcional, para probar las rutas del servidor a mano (sección 3.4) |
+| Navegador | Cualquier navegador actual (Chrome, Edge, Firefox) para la interfaz gráfica |
 | Git | 2.x |
 | Red | Routers OpenWrt (Raspberry Pi o equivalente autorizado) y switches. Servidor de chat en `10.10.0.194` y FastAPI en `10.10.0.195`. |
 
@@ -101,7 +106,7 @@ go run ./cmd/servidor
 
 ### 3.4 Probar el chat (con curl)
 
-Primero el administrador crea dos empleados en FastAPI (ver sección 4.2). Después, desde `app-go/`:
+Primero el administrador crea dos empleados en FastAPI (ver sección 5.2). Después, desde `app-go/`:
 
 ```bash
 # Inicio de sesión de un empleado: devuelve el token
@@ -124,7 +129,7 @@ $env:GO_CA_CERT="certs\go.pem"
 go run ./cmd/cliente
 ```
 
-La contraseña no se muestra al escribirla, el token nunca se imprime y la opción de sesiones activas solo aparece para el rol `administrador`. Responsable: Daniel Villareal.
+La contraseña no se muestra al escribirla, el token nunca se imprime y la opción de sesiones activas solo aparece para el rol `administrador`. Responsable: Daniel Villarreal.
 
 ### 3.5 Despliegue en la red de dos sedes
 
@@ -135,11 +140,69 @@ La contraseña no se muestra al escribirla, el token nunca se imprime y la opci�
 
 En la red real, `ORIGENES_PERMITIDOS=10.10.0.194` en `auth-service/.env`, para que FastAPI solo atienda al servidor de chat. Los clientes necesitan una copia de `certs/go.pem` para verificar el servidor. Las pruebas de conectividad y firewall por rol están en `scripts/ps14_pruebas.sh` y `scripts/ps09_pruebas_negativas.sh`.
 
-## 4. Variables de entorno y datos de prueba seguros
+## 4. Interfaz gráfica
+
+La interfaz gráfica es una aplicación web local servida por un programa en Go (`app-go/cmd/gui`). No necesita instalar nada aparte de Go: las pantallas (HTML, CSS y JavaScript propios) van dentro del ejecutable con `embed`, sin librerías externas ni dependencias de C. El navegador solo habla con este programa en `127.0.0.1`; el programa hace cada operación contra el servidor Go por HTTPS, y el servidor Go consulta a FastAPI. El token de sesión nunca llega al navegador (queda en el programa, el navegador solo recibe una cookie local `HttpOnly`).
+
+Documento de la interfaz (pantallas, clases y pruebas): [`docs/Interfaz_POO_Grupo11.pdf`](docs/Interfaz_POO_Grupo11.pdf)
+
+### 4.1 Cómo ejecutarla
+
+Con el servidor de chat encendido (sección 3.3) y la copia de `certs/go.pem` en el equipo del usuario, desde `app-go/`:
+
+```powershell
+# Windows (PowerShell)
+$env:SERVIDOR_URL="https://<IP del servidor>:8080"
+$env:GO_CA_CERT="certs\go.pem"
+go run ./cmd/gui
+```
+
+```bash
+# Linux / macOS
+SERVIDOR_URL=https://<IP del servidor>:8080 GO_CA_CERT=certs/go.pem go run ./cmd/gui
+```
+
+Luego abrir `http://127.0.0.1:8090` en el navegador. Para usar otro puerto se define `GUI_DIRECCION` (por ejemplo `127.0.0.1:8095`); el programa se niega a escuchar en una dirección que no sea local. También se puede compilar una sola vez con `go build -o chat-gui ./cmd/gui` (en Windows `chat-gui.exe`).
+
+### 4.2 Pantallas
+
+| Pantalla | Operación | Ruta del servidor Go |
+|---|---|---|
+| Iniciar sesión | Usuario y contraseña (campo oculto) | `POST /api/login` |
+| Enviar mensaje | Destinatario y texto de 1 a 1000 caracteres, con contador | `POST /api/mensajes` |
+| Ver historial | Últimos 50 mensajes con otro usuario | `GET /api/historial` |
+| Mensajes en vivo | Mensajes que llegan mientras la pantalla está abierta y botón **Ver mensajes pendientes** | `GET /api/vivo` y `GET /api/mensajes/pendientes` |
+| Ver sesiones activas | Solo aparece para el rol `administrador`; permite cerrar las sesiones de otro usuario | `GET` y `DELETE /api/admin/sesiones` |
+| Cerrar sesión | Botón fijo en la cabecera | `POST /api/logout` |
+
+### 4.3 Mensajes de error y de éxito
+
+Los avisos aparecen arriba de la pantalla, sin cerrar ni bloquear la aplicación:
+
+| Caso | Aviso |
+|---|---|
+| Contraseña incorrecta | «Usuario o contraseña incorrectos.» |
+| Sesión vencida o cerrada por el administrador | «Su sesión venció o fue cerrada. Inicie sesión de nuevo.» y vuelve a la pantalla de inicio |
+| Servidor Go sin respuesta | «El servidor de chat no responde. Revise que esté encendido, la red o la VPN, y vuelva a intentar.» |
+| FastAPI sin respuesta | «El servicio de autenticación (FastAPI) no responde. Intente más tarde.» |
+| Dato inválido | Explica qué campo está mal y marca el campo |
+| Operación exitosa | Confirma lo que se hizo, por ejemplo «Mensaje enviado y entregado en vivo a beto.» |
+
+Cada operación tiene un tiempo máximo de 15 segundos, así que la pantalla nunca queda esperando sin respuesta.
+
+### 4.4 Accesibilidad (RNF-05)
+
+- Todo se usa con teclado: `Tab` para moverse, `Enter` para enviar formularios y activar botones, `Esc` para cerrar un aviso. Hay un enlace «Saltar al contenido» al inicio.
+- El foco se ve siempre (borde amarillo con contorno negro) y, al cambiar de pantalla, pasa al título de la pantalla nueva.
+- Cada campo tiene su etiqueta `<label for>` asociada; los avisos usan `role="alert"` para que los lectores de pantalla los anuncien.
+- Texto oscuro sobre fondo blanco y botones azul oscuro con texto blanco (contraste mayor a 7:1).
+- Los botones se llaman igual en el menú y en el formulario de cada pantalla («Enviar mensaje», «Ver historial», «Ver sesiones activas», «Cerrar sesión»).
+
+## 5. Variables de entorno y datos de prueba seguros
 
 Las credenciales y secretos **nunca** se suben al repositorio: `.env`, `certs/`, `*.key`, `*.pem`, `*.db`, `datos/` y `logs/` están en `.gitignore`. Cada carpeta trae un `.env.example` con valores ficticios.
 
-### 4.1 Variables
+### 5.1 Variables
 
 **`app-go/.env`** (servidor de chat)
 
@@ -166,7 +229,7 @@ Las credenciales y secretos **nunca** se suben al repositorio: `.env`, `certs/`,
 | `LIMITE_LOGIN_POR_MIN` / `LIMITE_GENERAL_POR_MIN` | `20` / `120` | Límite de peticiones por cliente. |
 | `ORIGENES_PERMITIDOS` | _(vacío = cualquiera)_ | IPs que pueden llamar al servicio; en la red real, `10.10.0.194`. |
 
-### 4.2 Usuarios de prueba ficticios
+### 5.2 Usuarios de prueba ficticios
 
 El repositorio **no** trae usuarios ni contraseñas: cada equipo los crea en su propia base local. Estos son los que usamos en las pruebas y demostraciones; los nombres son ficticios y las contraseñas las elige quien instala (mínimo 12 caracteres).
 
@@ -191,7 +254,7 @@ done
 
 El script `auth-service/scripts/evidencias_vivo.py` crea sus propios usuarios temporales con sufijo aleatorio y contraseñas generadas al azar que no se imprimen.
 
-## 5. Estructura de carpetas
+## 6. Estructura de carpetas
 
 ```text
 proyecto-integrador/
@@ -199,6 +262,7 @@ proyecto-integrador/
 │   ├── cmd/
 │   │   ├── servidor/          #   Servidor HTTPS del chat (punto de entrada principal)
 │   │   ├── cliente/           #   Cliente de terminal
+│   │   ├── gui/               #   Interfaz gráfica (aplicación web local)
 │   │   ├── demo_ps16/         #   Demostración de cifrado AES-256-GCM (PS-16)
 │   │   └── probar_fastapi/    #   Verificación en vivo contra FastAPI por TLS
 │   ├── internal/
@@ -208,7 +272,10 @@ proyecto-integrador/
 │   │   ├── almacen/           #   Cifrador AES-256-GCM y repositorio SQLite
 │   │   ├── registro/          #   Bitácora de auditoría
 │   │   ├── seguridadtls/      #   Configuración TLS 1.2+
-│   │   └── servidor/          #   ControlAcceso, validación y manejadores HTTP
+│   │   ├── servidor/          #   ControlAcceso, validación y manejadores HTTP
+│   │   ├── vivo/              #   Canal en vivo: WebSocket sobre TLS y HubConexiones
+│   │   ├── gui/               #   ClienteAPI, AplicacionGUI y pantallas (web/)
+│   │   └── validacion/        #   Formato de nombres de usuario
 │   └── .env.example
 ├── auth-service/              # Servicio de autenticación FastAPI
 │   ├── app/                   #   main, servicio, seguridad, db, límites, eventos
@@ -223,16 +290,16 @@ proyecto-integrador/
 └── README.md
 ```
 
-## 6. Cómo ejecutar las pruebas
+## 7. Cómo ejecutar las pruebas
 
 ```bash
-cd app-go && go test ./... -v          # 13 pruebas (C-05, C-06, PS-16, TLS e integración con FastAPI simulado)
+cd app-go && go test ./... -v          # 34 pruebas (C-05, C-06, PS-16, TLS, canal en vivo, pendientes, GUI e integración con FastAPI simulado)
 go run ./cmd/demo_ps16                 # demostración de cifrado y detección de alteración (no necesita .env)
 
 cd auth-service && python3 -m pytest -v   # 19 pruebas
 ```
 
-Resultado al 7-dic-2026: **13/13** pruebas de Go y **19/19** de pytest pasan. Capturas en [`docs/evidencias/`](docs/evidencias/).
+Resultado al 12-dic-2026: **34/34** pruebas de Go pasan (`go build ./...` y `go vet ./...` sin errores). Las 19 de pytest pasaron el 7-dic-2026. Capturas en [`docs/evidencias/`](docs/evidencias/).
 
 Qué cubren las pruebas de Go:
 
@@ -241,15 +308,17 @@ Qué cubren las pruebas de Go:
 | `internal/almacen` | PS-16: el contenido guardado es ilegible, se descifra bien, un byte alterado se detecta, cambiar el destinatario se detecta, clave de longitud incorrecta se rechaza. |
 | `internal/auth` | Login por TLS con clave de servicio; rechazo de HTTP sin cifrar; certificado no confiable da 503; FastAPI caído da 503. |
 | `internal/seguridadtls` | El servidor rechaza TLS 1.1. |
-| `internal/servidor` | C-05 control de acceso y roles; C-06 validación y tamaño de entrada; flujo de mensaje cifrado e historial. |
+| `internal/servidor` | C-05 control de acceso y roles; C-06 validación y tamaño de entrada; flujo de mensaje cifrado e historial; CP-11 mensaje entregado por el canal en vivo; CP-12 mensajes pendientes entregados una sola vez; canal en vivo rechazado sin sesión. |
+| `internal/almacen` (pendientes) | Los pendientes salen en orden, con el nombre del remitente, y no se repiten. |
+| `internal/gui` | Con el servidor Go real y FastAPI simulado: contraseña incorrecta, sesión vencida, servidor Go caído, FastAPI caído, datos inválidos, envío e historial, sesiones solo para administrador, pendientes y mensaje en vivo hasta el navegador, rechazo de peticiones de otro sitio. |
 
 Con ambos servicios arriba, `go run ./cmd/probar_fastapi` (con `PRUEBA_USUARIO` y `PRUEBA_CONTRASENA` definidas) verifica la integración en vivo.
 
-## 7. Licencia
+## 8. Licencia
 
-Licencia Open Source **MIT**. Ver [`LICENSE`](LICENSE). Es compatible con las licencias de todas las librerías usadas (sección 8).
+Licencia Open Source **MIT**. Ver [`LICENSE`](LICENSE). Es compatible con las licencias de todas las librerías usadas (sección 9).
 
-## 8. Créditos, atribuciones y uso de IA
+## 9. Créditos, atribuciones y uso de IA
 
 **Código propio:** todo el código de `app-go/` y `auth-service/` fue escrito por el equipo. No se copió código de terceros.
 
@@ -257,7 +326,8 @@ Licencia Open Source **MIT**. Ver [`LICENSE`](LICENSE). Es compatible con las li
 
 | Librería | Uso | Licencia |
 |---|---|---|
-| Biblioteca estándar de Go (`crypto/aes`, `crypto/cipher`, `crypto/tls`, `net/http`, `database/sql`) | Servidor HTTPS, TLS y AES-256-GCM | BSD-3-Clause |
+| Biblioteca estándar de Go (`crypto/aes`, `crypto/cipher`, `crypto/tls`, `net/http`, `database/sql`, `embed`) | Servidor HTTPS, TLS, AES-256-GCM, canal WebSocket e interfaz gráfica | BSD-3-Clause |
+| [`golang.org/x/term`](https://pkg.go.dev/golang.org/x/term) v0.48.0 | Leer la contraseña sin eco en el cliente de terminal | BSD-3-Clause |
 | [`modernc.org/sqlite`](https://gitlab.com/cznic/sqlite) v1.64.0 (y sus dependencias indirectas en `go.mod`) | Driver SQLite en Go puro | BSD-3-Clause |
 | [FastAPI](https://fastapi.tiangolo.com/) | Servicio de autenticación | MIT |
 | [Uvicorn](https://www.uvicorn.org/) | Servidor ASGI con TLS | BSD-3-Clause |
@@ -265,26 +335,29 @@ Licencia Open Source **MIT**. Ver [`LICENSE`](LICENSE). Es compatible con las li
 | [HTTPX](https://www.python-httpx.org/) | Cliente HTTP en scripts y pruebas | BSD-3-Clause |
 | [pytest](https://pytest.org/) | Pruebas automáticas | MIT |
 
+La interfaz gráfica no agrega librerías: el HTML, el CSS y el JavaScript son propios y el canal WebSocket está escrito con la biblioteca estándar (`internal/vivo`).
+
 **Imágenes y diagramas:** elaborados por el equipo con PlantUML y draw.io.
 
 **Asistencia de IA:** se utilizó **Claude (Anthropic)** como apoyo para:
 - estructurar y redactar borradores de los documentos de cada fase y de este README;
 - proponer borradores de los diagramas UML y la estructura del repositorio;
-- proponer borradores de código del servidor Go (cifrado AES-256-GCM, configuración TLS, cliente HTTPS hacia FastAPI, control de acceso) y de sus pruebas, y guías de ejecución para el equipo.
+- proponer borradores de código del servidor Go (cifrado AES-256-GCM, configuración TLS, cliente HTTPS hacia FastAPI, control de acceso) y de sus pruebas, y guías de ejecución para el equipo;
+- proponer borradores de la interfaz gráfica y del canal en vivo con mensajes pendientes, que el equipo probó contra su servidor.
 
 Todo lo generado con IA fue revisado, ejecutado y ajustado por el equipo, que puede explicar y defender cada parte (contrato de comunicación, sección 7). Declaración completa en la sección 8 de [`docs/01_Contexto_y_Seleccion_del_Sistema.pdf`](docs/01_Contexto_y_Seleccion_del_Sistema.pdf) y en cada informe de fase. Los cambios asistidos se marcan con la etiqueta `asistido-por-ia`.
 
-## 9. Autores y contribuciones
+## 10. Autores y contribuciones
 
 | Integrante | GitHub | Aportes en la Fase 4 |
 |---|---|---|
-| Edison Santiago Yambay Fajardo (líder) | [@Snto666](https://github.com/Snto666) | Servidor Go completo (`cmd/servidor`, `internal/servidor`, `internal/modelo`, `internal/registro`), cifrado AES-256-GCM y repositorio SQLite (C-12, PS-16), control de acceso por roles (C-05), validación de entrada (C-06), configuración TLS 1.2+ (C-01), pruebas unitarias e integración del repositorio. |
-| Esteban Trujillo | [@EsTr2007](https://github.com/EsTr2007) | Servicio de autenticación FastAPI sobre TLS (`auth-service`), red e infraestructura de las dos sedes. |
-| Daniel Villareal | [@D4n13lV1ll4rr34l](https://github.com/D4n13lV1ll4rr34l) | Cliente de terminal en Go (`app-go/cmd/cliente`) y pruebas de integración. Probado desde otro equipo por Tailscale. |
+| Edison Santiago Yambay Fajardo (líder) | [@Snto666](https://github.com/Snto666) | Servidor Go completo (`cmd/servidor`, `internal/servidor`, `internal/modelo`, `internal/registro`), cifrado AES-256-GCM y repositorio SQLite (C-12, PS-16), control de acceso por roles (C-05), validación de entrada (C-06), configuración TLS 1.2+ (C-01), servicio de autenticación FastAPI (`auth-service`, todos sus commits salvo la dependencia argon2-cffi), pruebas unitarias e integración del repositorio. |
+| Esteban Trujillo | [@EsTr2007](https://github.com/EsTr2007) | Firewall R1 en simulación (C-10, PS-14), evidencias PS-14 y C-11, cierre de controles de seguridad de la Fase 3 (`docs/Cierre_Fase3_Seguridad.md`), diagramas de secuencia de login y operación protegida, red e infraestructura de las dos sedes. |
+| Daniel Villarreal | [@D4n13lV1ll4rr34l](https://github.com/D4n13lV1ll4rr34l) | Cliente de terminal en Go (`app-go/cmd/cliente`), interfaz gráfica (`app-go/cmd/gui`, `internal/gui`), canal en vivo y mensajes pendientes (`internal/vivo`, RF-SW-02.2), dependencia argon2-cffi de `auth-service` y pruebas de integración. Probado desde otro equipo por Tailscale. |
 
 Las contribuciones individuales se verifican con el historial de commits (`git shortlog -sne`), los pull requests y el [tablero de tareas](https://github.com/users/Snto666/projects/1).
 
-## 10. Documentación por fase
+## 11. Documentación por fase
 
 ### Fase 4: Prototipo y desarrollo inicial (POO)
 

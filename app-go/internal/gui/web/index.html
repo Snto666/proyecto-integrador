@@ -1,93 +1,272 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-tema="claro">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chat corporativo · Grupo 11</title>
+<meta name="color-scheme" content="light dark">
+<title>Chat Seguro · Grupo 11</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="estilos.css">
 <script src="app.js" defer></script>
 </head>
 <body>
 <a class="saltar" href="#principal">Saltar al contenido</a>
 
-<header class="cabecera">
-  <h1>Chat corporativo</h1>
-  <div id="datos-usuario" class="datos-usuario" hidden>
-    <span id="texto-usuario"></span>
-    <button type="button" id="boton-cerrar-sesion" class="boton secundario">Cerrar sesión</button>
-  </div>
-</header>
+<!-- Íconos (SVG locales, sin internet) -->
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-logo" viewBox="0 0 48 48"><path d="M24 3 6 10v12c0 11.5 7.7 20.6 18 23 10.3-2.4 18-11.5 18-23V10L24 3z" fill="currentColor"/><path d="M15 17.5c0-2 1.6-3.5 3.5-3.5h11c2 0 3.5 1.6 3.5 3.5v7c0 2-1.6 3.5-3.5 3.5H22l-5 4v-4.2c-1.2-.5-2-1.7-2-3.3v-7z" fill="#fff"/><circle cx="20" cy="21" r="1.6" fill="#0b3d91"/><circle cx="24" cy="21" r="1.6" fill="#0b3d91"/><circle cx="28" cy="21" r="1.6" fill="#0b3d91"/></symbol>
+  <symbol id="i-enviar" viewBox="0 0 24 24"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z" fill="currentColor"/></symbol>
+  <symbol id="i-candado" viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h1zm2 0h6V7a3 3 0 0 0-6 0v3z" fill="currentColor"/></symbol>
+  <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3zm-1.2 14.2-3.5-3.5 1.4-1.4 2.1 2.1 4.6-4.6 1.4 1.4-6 6z" fill="currentColor"/></symbol>
+  <symbol id="i-llave" viewBox="0 0 24 24"><path d="M7 14a4 4 0 1 1 3.9-5H22v3h-2v3h-3v-3h-6.1A4 4 0 0 1 7 14zm0-2.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z" fill="currentColor"/></symbol>
+  <symbol id="i-rayo" viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z" fill="currentColor"/></symbol>
+  <symbol id="i-personas" viewBox="0 0 24 24"><path d="M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm7 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM1 20c0-3.3 3.6-6 8-6s8 2.7 8 6v1H1v-1zm17 1v-1c0-1.6-.6-3-1.6-4.1 3.4.3 6.6 2 6.6 4.6V21h-5z" fill="currentColor"/></symbol>
+  <symbol id="i-bandeja" viewBox="0 0 24 24"><path d="M4 4h16l2 9v6a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-6l2-9zm1.6 2-1.5 7H9a3 3 0 0 0 6 0h4.9l-1.5-7H5.6z" fill="currentColor"/></symbol>
+  <symbol id="i-salir" viewBox="0 0 24 24"><path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5v-2H5V5h5V3zm6.6 4.6-1.4 1.4 2 2H9v2h8.2l-2 2 1.4 1.4L21 12l-4.4-4.4z" fill="currentColor"/></symbol>
+  <symbol id="i-luna" viewBox="0 0 24 24"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5 9 9 0 1 0 20.5 14.6z" fill="currentColor"/></symbol>
+  <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-pantalla" viewBox="0 0 24 24"><path d="M3 4h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-8v2h4v2H7v-2h4v-2H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm1 2v9h16V6H4z" fill="currentColor"/></symbol>
+  <symbol id="i-campana" viewBox="0 0 24 24"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8a2.5 2.5 0 0 0 2.4 2zm7-6V11a7 7 0 0 0-5.5-6.8V3h-3v1.2A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2z" fill="currentColor"/></symbol>
+  <symbol id="i-campana-no" viewBox="0 0 24 24"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8a2.5 2.5 0 0 0 2.4 2zM19 16V11a7 7 0 0 0-5.5-6.8V3h-3v1.2a6.9 6.9 0 0 0-2.7 1.3L19 16.7V16zM3.3 2.3 2 3.6l3.4 3.4A7 7 0 0 0 5 11v5l-2 2v1h14.4l3 3 1.3-1.3L3.3 2.3z" fill="currentColor"/></symbol>
+  <symbol id="i-teclado" viewBox="0 0 24 24"><path d="M3 6h18a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zm2 3v2h2V9H5zm4 0v2h2V9H9zm4 0v2h2V9h-2zm4 0v2h2V9h-2zM7 14v2h10v-2H7z" fill="currentColor"/></symbol>
+  <symbol id="i-mas" viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z" fill="currentColor"/></symbol>
+  <symbol id="i-recargar" viewBox="0 0 24 24"><path d="M17.7 6.3A8 8 0 1 0 20 12h-2a6 6 0 1 1-1.8-4.2L13 11h7V4l-2.3 2.3z" fill="currentColor"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6L19 6.4 17.6 5 12 10.6z" fill="currentColor"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m9 16.2-4.2-4.2-1.4 1.4L9 19 21 7l-1.4-1.4z" fill="currentColor"/></symbol>
+  <symbol id="i-check2" viewBox="0 0 24 24"><path d="m1.4 13.4 1.4-1.4 4.2 4.2-1.4 1.4zM7 16.2 18.6 4.6 20 6 7 19 5.6 17.6zm5 0L23.6 4.6 25 6 12 19l-1.4-1.4z" fill="currentColor"/></symbol>
+  <symbol id="i-reloj" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-1 3v6l5 3 1-1.6-4-2.4V7h-2z" fill="currentColor"/></symbol>
+  <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 2 1 21h22L12 2zm-1 7h2v6h-2V9zm0 8h2v2h-2v-2z" fill="currentColor"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1 5h2v2h-2V7zm0 4h2v6h-2v-6z" fill="currentColor"/></symbol>
+  <symbol id="i-ojo" viewBox="0 0 24 24"><path d="M12 5c5 0 9 4 10.5 7-1.5 3-5.5 7-10.5 7S3 15 1.5 12C3 9 7 5 12 5zm0 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4z" fill="currentColor"/></symbol>
+  <symbol id="i-ojo-no" viewBox="0 0 24 24"><path d="M3.3 2 2 3.3l3.2 3.2C3.5 7.9 2.3 9.9 1.5 12 3 15 7 19 12 19c1.8 0 3.4-.5 4.8-1.2l3.9 3.9L22 20.4 3.3 2zM12 16a4 4 0 0 1-3.9-4.9l1.6 1.6A2 2 0 0 0 11.3 14l1.6 1.6c-.3.2-.6.4-.9.4zm0-11c5 0 9 4 10.5 7-.6 1.3-1.6 2.7-2.9 3.9l-3.1-3.1A4 4 0 0 0 11.2 8.1L8.9 5.8C9.9 5.3 10.9 5 12 5z" fill="currentColor"/></symbol>
+  <symbol id="i-atras" viewBox="0 0 24 24"><path d="M15.4 5 8.4 12l7 7 1.4-1.4L11.2 12l5.6-5.6z" fill="currentColor"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" fill="currentColor"/></symbol>
+  <symbol id="i-buscar" viewBox="0 0 24 24"><path d="M10 3a7 7 0 0 1 5.6 11.2l5.1 5.1-1.4 1.4-5.1-5.1A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z" fill="currentColor"/></symbol>
+</svg>
 
-<nav id="menu" class="menu" aria-label="Operaciones" hidden>
-  <ul>
-    <li><button type="button" class="boton-menu" data-pantalla="enviar">Enviar mensaje</button></li>
-    <li><button type="button" class="boton-menu" data-pantalla="historial">Ver historial</button></li>
-    <li><button type="button" class="boton-menu" data-pantalla="vivo">Mensajes en vivo</button></li>
-    <li id="item-menu-sesiones" hidden><button type="button" class="boton-menu" data-pantalla="sesiones">Ver sesiones activas</button></li>
-  </ul>
-</nav>
+<!-- Avisos breves (éxito e información); los errores van en la alerta principal -->
+<div id="avisos" class="avisos" role="status" aria-live="polite" aria-atomic="false"></div>
+<p id="anunciador" class="solo-lector" role="status" aria-live="polite"></p>
+<div id="barra-carga" class="barra-carga" hidden></div>
 
-<div id="alerta" class="alerta" role="alert" aria-live="assertive" hidden>
-  <p id="alerta-texto"></p>
-  <button type="button" id="boton-cerrar-aviso" class="boton secundario">Cerrar aviso</button>
+<!-- ==================== INICIO DE SESIÓN ==================== -->
+<div id="vista-login" class="vista-login">
+  <section class="login-marca" aria-labelledby="marca-titulo">
+    <div class="marca-fila">
+      <svg class="logo-grande" aria-hidden="true"><use href="#i-logo"/></svg>
+      <div>
+        <p class="marca-nombre" id="marca-titulo">Chat Seguro</p>
+        <p class="marca-sub">Mensajería interna · Grupo 11</p>
+      </div>
+    </div>
+    <p class="marca-lema">Tus equipos de las dos sedes conversan en tiempo real, y nadie ajeno a la empresa puede leer nada.</p>
+    <ul class="marca-beneficios">
+      <li><svg aria-hidden="true"><use href="#i-candado"/></svg><span><strong>Tráfico cifrado con TLS 1.2+</strong> En la red solo viaja texto ilegible.</span></li>
+      <li><svg aria-hidden="true"><use href="#i-llave"/></svg><span><strong>Contraseñas con Argon2id</strong> Ni el equipo técnico las puede ver.</span></li>
+      <li><svg aria-hidden="true"><use href="#i-escudo"/></svg><span><strong>Mensajes guardados con AES-256-GCM</strong> Si alguien los altera, el sistema lo detecta.</span></li>
+      <li><svg aria-hidden="true"><use href="#i-rayo"/></svg><span><strong>Entrega en vivo</strong> Y si estás desconectado, te esperan como pendientes.</span></li>
+    </ul>
+  </section>
+
+  <main class="login-panel" id="principal-login">
+    <section id="pantalla-login" class="tarjeta-login" aria-labelledby="titulo-login">
+      <h1 id="titulo-login" tabindex="-1">Iniciar sesión</h1>
+      <p class="sub">Entra con tu usuario de la empresa.</p>
+      <div id="login-error" class="caja-error" role="alert" hidden>
+        <svg aria-hidden="true"><use href="#i-alerta"/></svg>
+        <div><p class="caja-error-titulo" id="login-error-titulo"></p><p id="login-error-texto"></p></div>
+      </div>
+      <form id="form-login" novalidate>
+        <label for="login-usuario">Usuario</label>
+        <input id="login-usuario" name="usuario" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required aria-describedby="login-usuario-ayuda">
+        <p id="login-usuario-ayuda" class="ayuda">Minúsculas, números, punto o guion. Ejemplo: ana</p>
+        <label for="login-contrasena">Contraseña</label>
+        <div class="campo-clave">
+          <input id="login-contrasena" name="contrasena" type="password" autocomplete="current-password" required aria-describedby="aviso-mayus">
+          <button type="button" id="boton-ver-clave" class="boton-icono" aria-label="Mostrar contraseña" aria-pressed="false"><svg aria-hidden="true"><use href="#i-ojo"/></svg></button>
+        </div>
+        <p id="aviso-mayus" class="ayuda aviso-mayus" hidden>Bloq Mayús está activado.</p>
+        <button type="submit" class="boton grande" id="boton-entrar"><span class="giro" aria-hidden="true"></span><span class="etq">Iniciar sesión</span></button>
+      </form>
+      <p class="nota-seguridad"><svg aria-hidden="true"><use href="#i-escudo"/></svg> Por seguridad, la cuenta se bloquea unos minutos tras 5 intentos fallidos.</p>
+    </section>
+    <div class="login-pie">
+      <button type="button" class="boton-texto" data-accion="tema"><svg aria-hidden="true"><use href="#i-luna"/></svg><span>Tema oscuro</span></button>
+      <button type="button" class="boton-texto" data-accion="presentacion" aria-pressed="false"><svg aria-hidden="true"><use href="#i-pantalla"/></svg><span>Modo presentación</span></button>
+    </div>
+  </main>
 </div>
 
-<main id="principal">
-  <section id="pantalla-login" class="pantalla" aria-labelledby="titulo-login">
-    <h2 id="titulo-login" tabindex="-1">Iniciar sesión</h2>
-    <form id="form-login" novalidate>
-      <label for="login-usuario">Usuario</label>
-      <input id="login-usuario" name="usuario" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required>
-      <label for="login-contrasena">Contraseña</label>
-      <input id="login-contrasena" name="contrasena" type="password" autocomplete="current-password" required>
-      <button type="submit" class="boton">Iniciar sesión</button>
-    </form>
-  </section>
+<!-- ==================== APLICACIÓN ==================== -->
+<div id="vista-app" class="vista-app" hidden>
+  <aside class="lateral" aria-label="Conversaciones y opciones">
+    <div class="lateral-cabecera">
+      <svg class="logo" aria-hidden="true"><use href="#i-logo"/></svg>
+      <div class="lateral-marca"><h1 class="marca-nombre-p">Chat Seguro</h1><span class="marca-sub-p">Grupo 11</span></div>
+    </div>
 
-  <section id="pantalla-enviar" class="pantalla" aria-labelledby="titulo-enviar" hidden>
-    <h2 id="titulo-enviar" tabindex="-1">Enviar mensaje</h2>
-    <form id="form-enviar" novalidate>
-      <label for="enviar-para">Destinatario (usuario)</label>
-      <input id="enviar-para" name="para" type="text" autocapitalize="none" spellcheck="false" required>
-      <label for="enviar-contenido">Mensaje</label>
-      <textarea id="enviar-contenido" name="contenido" rows="5" maxlength="1000" aria-describedby="enviar-contador" required></textarea>
-      <p id="enviar-contador" class="ayuda">0 de 1000 caracteres</p>
-      <button type="submit" class="boton">Enviar mensaje</button>
-    </form>
-  </section>
+    <div class="tarjeta-yo">
+      <span class="avatar" id="yo-avatar" aria-hidden="true"></span>
+      <div class="yo-datos">
+        <span class="yo-nombre" id="texto-usuario"></span>
+        <span class="insignia" id="yo-rol"></span>
+      </div>
+      <span class="estado-vivo" id="estado-vivo" data-estado="conectando"><span class="punto" aria-hidden="true"></span><span id="estado-canal">conectando</span></span>
+    </div>
 
-  <section id="pantalla-historial" class="pantalla" aria-labelledby="titulo-historial" hidden>
-    <h2 id="titulo-historial" tabindex="-1">Ver historial</h2>
-    <form id="form-historial" novalidate>
-      <label for="historial-con">Conversación con (usuario)</label>
-      <input id="historial-con" name="con" type="text" autocapitalize="none" spellcheck="false" required>
-      <button type="submit" class="boton">Ver historial</button>
-    </form>
-    <ol id="lista-historial" class="lista-mensajes" aria-label="Mensajes de la conversación"></ol>
-  </section>
+    <button type="button" id="boton-nueva" class="boton ancho"><svg aria-hidden="true"><use href="#i-mas"/></svg><span>Nueva conversación</span><kbd>Ctrl K</kbd></button>
 
-  <section id="pantalla-vivo" class="pantalla" aria-labelledby="titulo-vivo" hidden>
-    <h2 id="titulo-vivo" tabindex="-1">Mensajes en vivo</h2>
-    <p>Estado del canal: <strong id="estado-canal">desconectado</strong></p>
-    <button type="button" id="boton-pendientes" class="boton">Ver mensajes pendientes</button>
-    <h3>Mensajes recibidos</h3>
-    <ol id="lista-vivo" class="lista-mensajes" aria-live="polite" aria-label="Mensajes recibidos"></ol>
-  </section>
-
-  <section id="pantalla-sesiones" class="pantalla" aria-labelledby="titulo-sesiones" hidden>
-    <h2 id="titulo-sesiones" tabindex="-1">Ver sesiones activas</h2>
-    <button type="button" id="boton-actualizar-sesiones" class="boton">Actualizar sesiones</button>
-    <table class="tabla">
-      <caption>Sesiones abiertas en el servicio de autenticación</caption>
-      <thead><tr><th scope="col">Usuario</th><th scope="col">Inicio</th><th scope="col">Origen</th></tr></thead>
-      <tbody id="tabla-sesiones"></tbody>
-    </table>
-    <form id="form-cerrar-de" novalidate>
-      <label for="cerrar-de-usuario">Cerrar las sesiones del usuario</label>
-      <input id="cerrar-de-usuario" name="usuario" type="text" autocapitalize="none" spellcheck="false" required>
-      <button type="submit" class="boton peligro">Cerrar sesiones del usuario</button>
+    <form id="form-nueva" class="form-nueva" novalidate hidden>
+      <label for="nueva-usuario">¿Con quién quieres hablar?</label>
+      <div class="fila">
+        <input id="nueva-usuario" type="text" autocapitalize="none" spellcheck="false" placeholder="usuario, por ejemplo beto" aria-describedby="nueva-ayuda">
+        <button type="submit" class="boton">Abrir</button>
+      </div>
+      <p id="nueva-ayuda" class="ayuda">Escribe el usuario exacto y pulsa Enter.</p>
     </form>
-  </section>
-</main>
+
+    <nav class="lista-conversaciones" aria-labelledby="titulo-conversaciones">
+      <h2 id="titulo-conversaciones" class="titulo-seccion">Conversaciones</h2>
+      <ul id="lista-contactos"></ul>
+      <p id="contactos-vacio" class="vacio-pequeno">Aún no tienes conversaciones. Pulsa <strong>Nueva conversación</strong> para empezar.</p>
+    </nav>
+
+    <div class="lateral-acciones">
+      <button type="button" id="boton-pendientes" class="boton-lateral"><svg aria-hidden="true"><use href="#i-bandeja"/></svg><span>Revisar pendientes</span></button>
+      <button type="button" id="boton-admin" class="boton-lateral"><svg aria-hidden="true"><use href="#i-personas"/></svg><span>Administración</span><svg class="candado-mini" id="candado-admin" aria-hidden="true"><use href="#i-candado"/></svg></button>
+      <div class="fila-iconos">
+        <button type="button" class="boton-icono" data-accion="tema" aria-label="Cambiar a tema oscuro" title="Tema claro u oscuro"><svg aria-hidden="true"><use href="#i-luna"/></svg></button>
+        <button type="button" class="boton-icono" data-accion="presentacion" aria-pressed="false" aria-label="Modo presentación (letra más grande)" title="Modo presentación"><svg aria-hidden="true"><use href="#i-pantalla"/></svg></button>
+        <button type="button" class="boton-icono" id="boton-sonido" aria-pressed="true" aria-label="Sonido de mensajes nuevos" title="Sonido de mensajes nuevos"><svg aria-hidden="true"><use href="#i-campana"/></svg></button>
+        <button type="button" class="boton-icono" id="boton-atajos" aria-label="Atajos de teclado" title="Atajos de teclado (Ctrl /)"><svg aria-hidden="true"><use href="#i-teclado"/></svg></button>
+        <button type="button" class="boton-icono peligro" id="boton-cerrar-sesion" aria-label="Cerrar sesión" title="Cerrar sesión"><svg aria-hidden="true"><use href="#i-salir"/></svg></button>
+      </div>
+    </div>
+  </aside>
+
+  <main id="principal" class="principal" tabindex="-1">
+    <div id="alerta" class="alerta" role="alert" aria-live="assertive" hidden>
+      <svg class="alerta-icono" aria-hidden="true"><use href="#i-alerta"/></svg>
+      <div class="alerta-cuerpo"><p class="alerta-titulo" id="alerta-titulo"></p><p id="alerta-texto"></p></div>
+      <button type="button" id="boton-cerrar-aviso" class="boton-icono" aria-label="Cerrar aviso"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+
+    <!-- Bienvenida -->
+    <section id="pantalla-inicio" class="pantalla inicio" aria-labelledby="titulo-inicio">
+      <div class="inicio-contenido">
+        <svg class="logo-inicio" aria-hidden="true"><use href="#i-logo"/></svg>
+        <h2 id="titulo-inicio" tabindex="-1">Hola, <span id="inicio-nombre"></span></h2>
+        <p class="inicio-texto">Elige una conversación a la izquierda o empieza una nueva. Los mensajes llegan al instante por el canal en vivo.</p>
+        <button type="button" class="boton grande" id="boton-nueva-2"><svg aria-hidden="true"><use href="#i-mas"/></svg><span>Nueva conversación</span></button>
+        <ul class="tarjetas-seguridad" aria-label="Cómo te protege Chat Seguro">
+          <li><svg aria-hidden="true"><use href="#i-candado"/></svg><strong>TLS 1.2+</strong><span>Cifrado en toda la red</span></li>
+          <li><svg aria-hidden="true"><use href="#i-escudo"/></svg><strong>AES-256-GCM</strong><span>Mensajes cifrados al guardarse</span></li>
+          <li><svg aria-hidden="true"><use href="#i-llave"/></svg><strong>Argon2id</strong><span>Contraseñas irrecuperables</span></li>
+          <li><svg aria-hidden="true"><use href="#i-personas"/></svg><strong>Roles</strong><span>Solo el administrador gestiona sesiones</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Conversación -->
+    <section id="pantalla-chat" class="pantalla chat" aria-labelledby="titulo-chat" hidden>
+      <header class="chat-cabecera">
+        <button type="button" class="boton-icono solo-movil" id="boton-volver" aria-label="Volver a conversaciones"><svg aria-hidden="true"><use href="#i-atras"/></svg></button>
+        <span class="avatar" id="chat-avatar" aria-hidden="true"></span>
+        <div class="chat-titulos">
+          <h2 id="titulo-chat" tabindex="-1"></h2>
+          <p class="chat-sub"><svg aria-hidden="true"><use href="#i-candado"/></svg> Conversación cifrada · TLS + AES-256</p>
+        </div>
+        <button type="button" class="boton secundario" id="boton-recargar"><svg aria-hidden="true"><use href="#i-recargar"/></svg><span>Actualizar</span></button>
+      </header>
+      <div id="lista-historial" class="mensajes" role="log" aria-live="polite" aria-relevant="additions" aria-labelledby="titulo-chat" tabindex="0"></div>
+      <div id="chat-vacio" class="chat-vacio" hidden>
+        <svg aria-hidden="true"><use href="#i-chat"/></svg>
+        <p><strong>Todavía no hay mensajes.</strong><br>Escribe el primero abajo; llegará al instante si la otra persona está conectada.</p>
+      </div>
+      <form id="form-enviar" class="redactor" novalidate>
+        <label for="enviar-contenido" class="solo-lector">Mensaje para <span id="redactor-para"></span></label>
+        <input id="enviar-para" name="para" type="hidden">
+        <div class="redactor-caja">
+          <textarea id="enviar-contenido" name="contenido" rows="1" maxlength="1000" placeholder="Escribe un mensaje…" aria-describedby="enviar-contador redactor-ayuda" required></textarea>
+          <button type="submit" class="boton enviar" id="boton-enviar" aria-label="Enviar mensaje"><span class="giro" aria-hidden="true"></span><svg aria-hidden="true"><use href="#i-enviar"/></svg></button>
+        </div>
+        <div class="redactor-pie">
+          <p id="redactor-ayuda" class="ayuda"><kbd>Enter</kbd> envía · <kbd>Shift</kbd>+<kbd>Enter</kbd> nueva línea</p>
+          <p id="enviar-contador" class="ayuda contador">0 de 1000 caracteres</p>
+        </div>
+      </form>
+    </section>
+
+    <!-- Administración -->
+    <section id="pantalla-sesiones" class="pantalla admin" aria-labelledby="titulo-sesiones" hidden>
+      <header class="admin-cabecera">
+        <div>
+          <h2 id="titulo-sesiones" tabindex="-1">Panel de administración</h2>
+          <p class="sub">Sesiones abiertas ahora en el servicio de autenticación.</p>
+        </div>
+        <button type="button" id="boton-actualizar-sesiones" class="boton secundario"><span class="giro" aria-hidden="true"></span><svg aria-hidden="true"><use href="#i-recargar"/></svg><span>Actualizar</span></button>
+      </header>
+      <ul class="estadisticas" aria-label="Resumen">
+        <li><span class="cifra" id="est-sesiones">0</span><span>Sesiones activas</span></li>
+        <li><span class="cifra" id="est-usuarios">0</span><span>Usuarios conectados</span></li>
+        <li><span class="cifra" id="est-hora">--:--</span><span>Última actualización</span></li>
+      </ul>
+      <div class="tabla-marco">
+        <table class="tabla">
+          <caption class="solo-lector">Sesiones abiertas en el servicio de autenticación</caption>
+          <thead><tr><th scope="col">Usuario</th><th scope="col">Inicio</th><th scope="col">Origen (IP)</th><th scope="col"><span class="solo-lector">Acción</span></th></tr></thead>
+          <tbody id="tabla-sesiones"></tbody>
+        </table>
+      </div>
+      <form id="form-cerrar-de" class="form-cerrar" novalidate>
+        <label for="cerrar-de-usuario">Cerrar las sesiones de un usuario</label>
+        <div class="fila">
+          <input id="cerrar-de-usuario" name="usuario" type="text" autocapitalize="none" spellcheck="false" required placeholder="usuario">
+          <button type="submit" class="boton peligro"><span class="giro" aria-hidden="true"></span><span>Cerrar sesiones del usuario</span></button>
+        </div>
+        <p class="ayuda">El usuario sale de inmediato en todos sus equipos y debe volver a iniciar sesión.</p>
+      </form>
+    </section>
+
+    <!-- Acceso denegado -->
+    <section id="pantalla-denegado" class="pantalla denegado" aria-labelledby="titulo-denegado" hidden>
+      <div class="denegado-contenido">
+        <div class="denegado-icono"><svg aria-hidden="true"><use href="#i-candado"/></svg></div>
+        <h2 id="titulo-denegado" tabindex="-1">Acceso denegado</h2>
+        <p id="denegado-texto">Esta función es solo para administradores.</p>
+        <p class="ayuda">Tu rol es <strong id="denegado-rol"></strong>. El permiso se revisa en cada petición, no solo en la pantalla.</p>
+        <button type="button" class="boton secundario" id="boton-denegado-volver"><svg aria-hidden="true"><use href="#i-atras"/></svg><span>Volver a mis conversaciones</span></button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Diálogo de confirmación -->
+<dialog id="dialogo-confirmar" class="dialogo" aria-labelledby="confirmar-titulo" aria-describedby="confirmar-texto">
+  <form method="dialog">
+    <h2 id="confirmar-titulo">¿Cerrar sesión?</h2>
+    <p id="confirmar-texto"></p>
+    <div class="dialogo-botones">
+      <button type="submit" value="no" class="boton secundario">Cancelar</button>
+      <button type="submit" value="si" class="boton peligro" id="confirmar-si">Sí, cerrar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Atajos de teclado -->
+<dialog id="dialogo-atajos" class="dialogo" aria-labelledby="atajos-titulo">
+  <form method="dialog">
+    <h2 id="atajos-titulo">Atajos de teclado</h2>
+    <dl class="atajos">
+      <dt><kbd>Ctrl</kbd> + <kbd>K</kbd></dt><dd>Nueva conversación</dd>
+      <dt><kbd>Enter</kbd></dt><dd>Enviar el mensaje</dd>
+      <dt><kbd>Shift</kbd> + <kbd>Enter</kbd></dt><dd>Nueva línea en el mensaje</dd>
+      <dt><kbd>Alt</kbd> + <kbd>↑</kbd> / <kbd>↓</kbd></dt><dd>Conversación anterior o siguiente</dd>
+      <dt><kbd>Esc</kbd></dt><dd>Cerrar avisos y diálogos</dd>
+      <dt><kbd>Ctrl</kbd> + <kbd>/</kbd></dt><dd>Mostrar esta ayuda</dd>
+    </dl>
+    <div class="dialogo-botones"><button type="submit" class="boton">Entendido</button></div>
+  </form>
+</dialog>
 </body>
 </html>

@@ -1,0 +1,133 @@
+version 15.1
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+service password-encryption
+!
+hostname R1
+!
+!
+!
+! enable secret y username omitidos
+!
+!
+ip dhcp excluded-address 10.10.0.1 10.10.0.9
+ip dhcp excluded-address 10.10.0.121 10.10.0.126
+!
+ip dhcp pool USERS-A
+ network 10.10.0.0 255.255.255.128
+ default-router 10.10.0.1
+!
+!
+!
+ip cef
+no ipv6 cef
+!
+!
+!
+!
+license udi pid CISCO2911/K9 sn FTX152436Q1-
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+ip ssh version 2
+no ip domain-lookup
+ip domain-name lab.local
+!
+!
+spanning-tree mode pvst
+!
+!
+!
+!
+!
+!
+interface GigabitEthernet0/0
+ description USERS-A 10.10.0.0/25 (temporary physical segment; VLAN 10 planned)
+ ip address 10.10.0.1 255.255.255.128
+ ip access-group USUARIOS-A-ENTRADA in
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/1
+ description SERVERS-A 10.10.0.192/27 (temporary physical segment; VLAN 20 planned)
+ ip address 10.10.0.193 255.255.255.224
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/2
+ description SHARED-SEGMENT 192.168.100.0/24 (emulates shared Wi-Fi; wlan0 on OpenWrt)
+ ip address 192.168.100.10 255.255.255.0
+ ip access-group COMPARTIDO-ENTRADA in
+ duplex auto
+ speed auto
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+ip classless
+ip route 10.10.1.0 255.255.255.0 192.168.100.11 
+!
+ip flow-export version 9
+!
+!
+ip access-list standard ADMIN-SSH
+ permit host 10.10.0.5
+ deny any
+ip access-list extended USUARIOS-A-ENTRADA
+ permit tcp host 10.10.0.5 any eq 22
+ permit udp any any eq bootps
+ permit tcp 10.10.0.0 0.0.0.127 host 10.10.0.194 eq 8080
+ deny tcp 10.10.0.0 0.0.0.127 host 10.10.0.195 eq 8000
+ permit icmp 10.10.0.0 0.0.0.127 10.10.0.192 0.0.0.31 echo
+ deny ip 10.10.0.0 0.0.0.127 10.10.0.224 0.0.0.15
+ deny ip 10.10.0.0 0.0.0.127 10.10.0.192 0.0.0.31
+ permit icmp 10.10.0.0 0.0.0.127 host 10.10.0.1 echo
+ permit icmp 10.10.0.0 0.0.0.127 10.10.1.0 0.0.0.255 echo
+ permit icmp 10.10.0.0 0.0.0.127 any echo-reply
+ deny ip any any
+ip access-list extended COMPARTIDO-ENTRADA
+ permit ip host 192.168.100.11 any
+ permit tcp 10.10.1.0 0.0.0.255 eq 22 host 10.10.0.5
+ permit tcp host 192.168.100.1 eq 22 host 10.10.0.5
+ permit tcp 10.10.1.0 0.0.0.255 host 10.10.0.194 eq 8080
+ permit icmp 10.10.1.0 0.0.0.255 10.10.0.192 0.0.0.31 echo
+ deny tcp 10.10.1.0 0.0.0.255 host 10.10.0.195 eq 8000
+ deny ip 10.10.1.0 0.0.0.255 10.10.0.192 0.0.0.31
+ deny ip 10.10.1.0 0.0.0.255 10.10.0.224 0.0.0.15
+ permit icmp 10.10.1.0 0.0.0.255 10.10.0.0 0.0.0.127 echo
+ permit icmp 10.10.1.0 0.0.0.255 any echo-reply
+ deny ip 192.168.100.0 0.0.0.255 10.10.0.0 0.0.0.127
+ deny ip 192.168.100.0 0.0.0.255 10.10.0.192 0.0.0.31
+ deny ip 192.168.100.0 0.0.0.255 10.10.0.224 0.0.0.15
+ deny ip 192.168.100.0 0.0.0.255 10.10.1.0 0.0.0.255
+ permit icmp 192.168.100.0 0.0.0.255 host 192.168.100.10 echo
+ deny ip any any
+!
+banner motd ^CAuthorized access only - lab device^C
+!
+!
+!
+!
+line con 0
+ logging synchronous
+ login local
+!
+line aux 0
+!
+line vty 0 4
+ access-class ADMIN-SSH in
+ login local
+ transport input ssh
+!
+!
+!
+end

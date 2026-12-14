@@ -1,0 +1,6 @@
+
+=== 2026-12-14T02:41:03.874+00:00 | servidor https://100.108.2.76:8080 | cliente 100.75.126.47 (DESKTOP-5N2R70L, Windows)
+CP-18 | Sí | 18/18 respuestas 401
+CP-12 | Sí | 3 mensajes: 3/3 recibidos en 0.84 s, 0 duplicados, 2.a consulta 0; 20 mensajes: 20/20 recibidos en 0.75 s, 0 duplicados, 2.a consulta 0
+CP-11 | Sí | 100/100 recibidos por wss; p95 305 ms, promedio 191 ms, máx 1148 ms (umbral 500 ms); con remitente 100/100; quedaron pendientes 0; reintentos por 503: 0
+CP-27 | Sí | 3/3 repeticiones sin errores (cliente 100.75.126.47 -> servidor 100.108.2.76, por Tailscale)

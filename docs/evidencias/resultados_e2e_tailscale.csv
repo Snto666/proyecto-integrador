@@ -1,0 +1,208 @@
+marca_tiempo_utc,prueba,paso,codigo_http,duracion_ms,detalle
+2026-12-14T02:35:26.473+00:00,preparación,login ana,200,763.8,
+2026-12-14T02:35:27.490+00:00,CP-18,login beto,200,463.1,
+2026-12-14T02:35:28.512+00:00,CP-18,logout beto,204,470.8,
+2026-12-14T02:35:29.358+00:00,CP-18,POST /api/mensajes (sin token),401,294.9,Token de sesión requerido
+2026-12-14T02:35:30.206+00:00,CP-18,POST /api/mensajes (token inventado),401,297.2,Sesión inválida o vencida
+2026-12-14T02:35:31.037+00:00,CP-18,POST /api/mensajes (token cerrado),401,281.2,Sesión inválida o vencida
+2026-12-14T02:35:31.938+00:00,CP-18,GET /api/mensajes/pendientes (sin token),401,349.6,Token de sesión requerido
+2026-12-14T02:35:32.843+00:00,CP-18,GET /api/mensajes/pendientes (token inventado),401,354.8,Sesión inválida o vencida
+2026-12-14T02:35:33.789+00:00,CP-18,GET /api/mensajes/pendientes (token cerrado),401,395.9,Sesión inválida o vencida
+2026-12-14T02:35:34.572+00:00,CP-18,GET /api/historial (sin token),401,232.6,Token de sesión requerido
+2026-12-14T02:35:35.417+00:00,CP-18,GET /api/historial (token inventado),401,293.9,Sesión inválida o vencida
+2026-12-14T02:35:36.326+00:00,CP-18,GET /api/historial (token cerrado),401,359.2,Sesión inválida o vencida
+2026-12-14T02:35:37.142+00:00,CP-18,POST /api/logout (sin token),401,265.4,Token de sesión requerido
+2026-12-14T02:35:37.976+00:00,CP-18,POST /api/logout (token inventado),401,284.4,Sesión inválida o vencida
+2026-12-14T02:35:38.809+00:00,CP-18,POST /api/logout (token cerrado),401,282.2,Sesión inválida o vencida
+2026-12-14T02:35:39.722+00:00,CP-18,GET /api/admin/sesiones (sin token),401,362.5,Token de sesión requerido
+2026-12-14T02:35:40.645+00:00,CP-18,GET /api/admin/sesiones (token inventado),401,372.8,Sesión inválida o vencida
+2026-12-14T02:35:41.449+00:00,CP-18,GET /api/admin/sesiones (token cerrado),401,252.9,Sesión inválida o vencida
+2026-12-14T02:35:42.265+00:00,CP-18,DELETE /api/admin/sesiones/ana (sin token),401,265.6,Token de sesión requerido
+2026-12-14T02:35:43.190+00:00,CP-18,DELETE /api/admin/sesiones/ana (token inventado),401,374.0,Sesión inválida o vencida
+2026-12-14T02:35:44.025+00:00,CP-18,DELETE /api/admin/sesiones/ana (token cerrado),401,284.4,Sesión inválida o vencida
+2026-12-14T02:35:45.074+00:00,CP-12,login beto,200,496.1,
+2026-12-14T02:35:45.994+00:00,CP-12,vaciar pendientes previos,200,369.4,0 mensaje(s)
+2026-12-14T02:35:46.968+00:00,CP-12,logout beto,204,423.9,
+2026-12-14T02:35:47.875+00:00,CP-12,enviar 3 mensajes,201,355.8,
+2026-12-14T02:35:48.776+00:00,CP-12,enviar 3 mensajes,201,350.1,
+2026-12-14T02:35:49.591+00:00,CP-12,enviar 3 mensajes,201,265.0,
+2026-12-14T02:35:50.574+00:00,CP-12,login beto,200,431.3,
+2026-12-14T02:35:51.526+00:00,CP-12,1.a consulta (3 mensajes),200,402.0,3 mensaje(s)
+2026-12-14T02:35:52.434+00:00,CP-12,2.a consulta (3 mensajes),200,357.2,0 mensaje(s)
+2026-12-14T02:35:53.524+00:00,CP-12,logout beto,204,536.4,
+2026-12-14T02:35:54.454+00:00,CP-12,login beto,200,379.7,
+2026-12-14T02:35:55.314+00:00,CP-12,vaciar pendientes previos,200,309.7,0 mensaje(s)
+2026-12-14T02:35:56.156+00:00,CP-12,logout beto,204,291.7,
+2026-12-14T02:35:57.043+00:00,CP-12,enviar 20 mensajes,201,336.2,
+2026-12-14T02:35:58.083+00:00,CP-12,enviar 20 mensajes,201,490.1,
+2026-12-14T02:35:58.982+00:00,CP-12,enviar 20 mensajes,201,347.8,
+2026-12-14T02:36:00.858+00:00,CP-12,enviar 20 mensajes,201,1326.1,
+2026-12-14T02:36:01.767+00:00,CP-12,enviar 20 mensajes,201,358.1,
+2026-12-14T02:36:02.665+00:00,CP-12,enviar 20 mensajes,201,347.1,
+2026-12-14T02:36:03.621+00:00,CP-12,enviar 20 mensajes,201,405.4,
+2026-12-14T02:36:04.521+00:00,CP-12,enviar 20 mensajes,201,349.5,
+2026-12-14T02:36:05.451+00:00,CP-12,enviar 20 mensajes,201,379.7,
+2026-12-14T02:36:06.361+00:00,CP-12,enviar 20 mensajes,201,359.5,
+2026-12-14T02:36:07.304+00:00,CP-12,enviar 20 mensajes,201,391.9,
+2026-12-14T02:36:08.143+00:00,CP-12,enviar 20 mensajes,201,288.5,
+2026-12-14T02:36:09.050+00:00,CP-12,enviar 20 mensajes,201,356.8,
+2026-12-14T02:36:09.945+00:00,CP-12,enviar 20 mensajes,201,344.5,
+2026-12-14T02:36:10.878+00:00,CP-12,enviar 20 mensajes,201,382.8,
+2026-12-14T02:36:11.814+00:00,CP-12,enviar 20 mensajes,201,384.9,
+2026-12-14T02:36:12.720+00:00,CP-12,enviar 20 mensajes,201,355.4,
+2026-12-14T02:36:13.645+00:00,CP-12,enviar 20 mensajes,201,373.9,
+2026-12-14T02:36:14.456+00:00,CP-12,enviar 20 mensajes,201,260.3,
+2026-12-14T02:36:15.371+00:00,CP-12,enviar 20 mensajes,201,365.2,
+2026-12-14T02:36:16.382+00:00,CP-12,login beto,200,460.2,
+2026-12-14T02:36:17.224+00:00,CP-12,1.a consulta (20 mensajes),200,291.3,20 mensaje(s)
+2026-12-14T02:36:18.124+00:00,CP-12,2.a consulta (20 mensajes),200,350.1,0 mensaje(s)
+2026-12-14T02:36:19.096+00:00,CP-12,logout beto,204,421.2,
+2026-12-14T02:37:19.853+00:00,CP-11,login beto,200,203.7,
+2026-12-14T02:37:20.667+00:00,CP-11,vaciar pendientes previos,200,264.1,0 mensaje(s)
+2026-12-14T02:37:20.773+00:00,CP-11,abrir canal en vivo GET /api/vivo,101,,
+2026-12-14T02:37:21.952+00:00,CP-11,mensaje 1 envío->recepción,201,78.6,
+2026-12-14T02:37:23.159+00:00,CP-11,mensaje 2 envío->recepción,201,106.0,
+2026-12-14T02:37:24.470+00:00,CP-11,mensaje 3 envío->recepción,201,211.2,
+2026-12-14T02:37:25.649+00:00,CP-11,mensaje 4 envío->recepción,201,78.1,
+2026-12-14T02:37:27.008+00:00,CP-11,mensaje 5 envío->recepción,201,258.1,
+2026-12-14T02:37:28.398+00:00,CP-11,mensaje 6 envío->recepción,201,289.8,
+2026-12-14T02:37:29.839+00:00,CP-11,mensaje 7 envío->recepción,201,340.4,
+2026-12-14T02:37:31.053+00:00,CP-11,mensaje 8 envío->recepción,201,113.9,
+2026-12-14T02:37:32.265+00:00,CP-11,mensaje 9 envío->recepción,201,111.4,
+2026-12-14T02:37:33.585+00:00,CP-11,mensaje 10 envío->recepción,201,219.7,
+2026-12-14T02:37:34.939+00:00,CP-11,mensaje 11 envío->recepción,201,253.0,
+2026-12-14T02:37:36.255+00:00,CP-11,mensaje 12 envío->recepción,201,214.8,
+2026-12-14T02:37:37.607+00:00,CP-11,mensaje 13 envío->recepción,201,252.2,
+2026-12-14T02:37:38.808+00:00,CP-11,mensaje 14 envío->recepción,201,100.3,
+2026-12-14T02:37:40.159+00:00,CP-11,mensaje 15 envío->recepción,201,250.7,
+2026-12-14T02:37:41.505+00:00,CP-11,mensaje 16 envío->recepción,201,245.0,
+2026-12-14T02:37:42.700+00:00,CP-11,mensaje 17 envío->recepción,201,94.6,
+2026-12-14T02:37:44.948+00:00,CP-11,mensaje 18 envío->recepción,201,1147.7,
+2026-12-14T02:37:46.142+00:00,CP-11,mensaje 19 envío->recepción,201,93.6,
+2026-12-14T02:37:47.656+00:00,CP-11,mensaje 20 envío->recepción,201,414.1,
+2026-12-14T02:37:48.959+00:00,CP-11,mensaje 21 envío->recepción,201,203.0,
+2026-12-14T02:37:50.275+00:00,CP-11,mensaje 22 envío->recepción,201,214.9,
+2026-12-14T02:37:51.506+00:00,CP-11,mensaje 23 envío->recepción,201,131.1,
+2026-12-14T02:37:52.837+00:00,CP-11,mensaje 24 envío->recepción,201,230.3,
+2026-12-14T02:37:54.166+00:00,CP-11,mensaje 25 envío->recepción,201,228.3,
+2026-12-14T02:37:55.512+00:00,CP-11,mensaje 26 envío->recepción,201,245.8,
+2026-12-14T02:37:56.853+00:00,CP-11,mensaje 27 envío->recepción,201,240.7,
+2026-12-14T02:37:58.178+00:00,CP-11,mensaje 28 envío->recepción,201,224.8,
+2026-12-14T02:37:59.361+00:00,CP-11,mensaje 29 envío->recepción,201,82.4,
+2026-12-14T02:38:00.721+00:00,CP-11,mensaje 30 envío->recepción,201,258.9,
+2026-12-14T02:38:01.957+00:00,CP-11,mensaje 31 envío->recepción,201,135.6,
+2026-12-14T02:38:03.288+00:00,CP-11,mensaje 32 envío->recepción,201,231.4,
+2026-12-14T02:38:04.639+00:00,CP-11,mensaje 33 envío->recepción,201,250.5,
+2026-12-14T02:38:05.863+00:00,CP-11,mensaje 34 envío->recepción,201,123.5,
+2026-12-14T02:38:07.175+00:00,CP-11,mensaje 35 envío->recepción,201,211.5,
+2026-12-14T02:38:08.504+00:00,CP-11,mensaje 36 envío->recepción,201,228.2,
+2026-12-14T02:38:10.030+00:00,CP-11,mensaje 37 envío->recepción,201,426.1,
+2026-12-14T02:38:11.282+00:00,CP-11,mensaje 38 envío->recepción,201,150.2,
+2026-12-14T02:38:12.787+00:00,CP-11,mensaje 39 envío->recepción,201,404.6,
+2026-12-14T02:38:13.981+00:00,CP-11,mensaje 40 envío->recepción,201,93.1,
+2026-12-14T02:38:15.272+00:00,CP-11,mensaje 41 envío->recepción,201,190.2,
+2026-12-14T02:38:16.497+00:00,CP-11,mensaje 42 envío->recepción,201,124.8,
+2026-12-14T02:38:17.713+00:00,CP-11,mensaje 43 envío->recepción,201,115.3,
+2026-12-14T02:38:19.066+00:00,CP-11,mensaje 44 envío->recepción,201,252.5,
+2026-12-14T02:38:20.275+00:00,CP-11,mensaje 45 envío->recepción,201,108.2,
+2026-12-14T02:38:21.616+00:00,CP-11,mensaje 46 envío->recepción,201,239.7,
+2026-12-14T02:38:22.857+00:00,CP-11,mensaje 47 envío->recepción,201,141.3,
+2026-12-14T02:38:24.096+00:00,CP-11,mensaje 48 envío->recepción,201,138.0,
+2026-12-14T02:38:25.420+00:00,CP-11,mensaje 49 envío->recepción,201,223.4,
+2026-12-14T02:38:26.735+00:00,CP-11,mensaje 50 envío->recepción,201,214.3,
+2026-12-14T02:38:28.065+00:00,CP-11,mensaje 51 envío->recepción,201,229.3,
+2026-12-14T02:38:29.327+00:00,CP-11,mensaje 52 envío->recepción,201,161.5,
+2026-12-14T02:38:30.642+00:00,CP-11,mensaje 53 envío->recepción,201,214.9,
+2026-12-14T02:38:31.828+00:00,CP-11,mensaje 54 envío->recepción,201,85.4,
+2026-12-14T02:38:33.150+00:00,CP-11,mensaje 55 envío->recepción,201,222.7,
+2026-12-14T02:38:34.533+00:00,CP-11,mensaje 56 envío->recepción,201,282.1,
+2026-12-14T02:38:35.748+00:00,CP-11,mensaje 57 envío->recepción,201,114.8,
+2026-12-14T02:38:36.978+00:00,CP-11,mensaje 58 envío->recepción,201,129.1,
+2026-12-14T02:38:38.303+00:00,CP-11,mensaje 59 envío->recepción,201,223.8,
+2026-12-14T02:38:39.530+00:00,CP-11,mensaje 60 envío->recepción,201,127.1,
+2026-12-14T02:38:40.761+00:00,CP-11,mensaje 61 envío->recepción,201,130.4,
+2026-12-14T02:38:41.950+00:00,CP-11,mensaje 62 envío->recepción,201,88.3,
+2026-12-14T02:38:43.175+00:00,CP-11,mensaje 63 envío->recepción,201,124.3,
+2026-12-14T02:38:44.444+00:00,CP-11,mensaje 64 envío->recepción,201,169.4,
+2026-12-14T02:38:45.626+00:00,CP-11,mensaje 65 envío->recepción,201,81.4,
+2026-12-14T02:38:46.895+00:00,CP-11,mensaje 66 envío->recepción,201,167.7,
+2026-12-14T02:38:48.107+00:00,CP-11,mensaje 67 envío->recepción,201,111.5,
+2026-12-14T02:38:49.472+00:00,CP-11,mensaje 68 envío->recepción,201,264.5,
+2026-12-14T02:38:50.705+00:00,CP-11,mensaje 69 envío->recepción,201,132.9,
+2026-12-14T02:38:52.047+00:00,CP-11,mensaje 70 envío->recepción,201,241.3,
+2026-12-14T02:38:53.228+00:00,CP-11,mensaje 71 envío->recepción,201,80.9,
+2026-12-14T02:38:54.611+00:00,CP-11,mensaje 72 envío->recepción,201,283.0,
+2026-12-14T02:38:55.933+00:00,CP-11,mensaje 73 envío->recepción,201,221.2,
+2026-12-14T02:38:57.142+00:00,CP-11,mensaje 74 envío->recepción,201,109.4,
+2026-12-14T02:38:58.391+00:00,CP-11,mensaje 75 envío->recepción,201,148.4,
+2026-12-14T02:38:59.620+00:00,CP-11,mensaje 76 envío->recepción,201,127.8,
+2026-12-14T02:39:00.931+00:00,CP-11,mensaje 77 envío->recepción,201,211.1,
+2026-12-14T02:39:02.256+00:00,CP-11,mensaje 78 envío->recepción,201,224.0,
+2026-12-14T02:39:03.458+00:00,CP-11,mensaje 79 envío->recepción,201,101.5,
+2026-12-14T02:39:04.735+00:00,CP-11,mensaje 80 envío->recepción,201,177.1,
+2026-12-14T02:39:05.977+00:00,CP-11,mensaje 81 envío->recepción,201,140.9,
+2026-12-14T02:39:07.310+00:00,CP-11,mensaje 82 envío->recepción,201,232.9,
+2026-12-14T02:39:08.509+00:00,CP-11,mensaje 83 envío->recepción,201,99.3,
+2026-12-14T02:39:09.845+00:00,CP-11,mensaje 84 envío->recepción,201,235.3,
+2026-12-14T02:39:11.045+00:00,CP-11,mensaje 85 envío->recepción,201,99.3,
+2026-12-14T02:39:12.327+00:00,CP-11,mensaje 86 envío->recepción,201,182.3,
+2026-12-14T02:39:13.641+00:00,CP-11,mensaje 87 envío->recepción,201,212.8,
+2026-12-14T02:39:15.002+00:00,CP-11,mensaje 88 envío->recepción,201,261.4,
+2026-12-14T02:39:16.211+00:00,CP-11,mensaje 89 envío->recepción,201,108.0,
+2026-12-14T02:39:17.536+00:00,CP-11,mensaje 90 envío->recepción,201,225.0,
+2026-12-14T02:39:18.721+00:00,CP-11,mensaje 91 envío->recepción,201,84.5,
+2026-12-14T02:39:19.956+00:00,CP-11,mensaje 92 envío->recepción,201,134.6,
+2026-12-14T02:39:21.205+00:00,CP-11,mensaje 93 envío->recepción,201,148.5,
+2026-12-14T02:39:22.380+00:00,CP-11,mensaje 94 envío->recepción,201,74.4,
+2026-12-14T02:39:23.592+00:00,CP-11,mensaje 95 envío->recepción,201,112.0,
+2026-12-14T02:39:24.786+00:00,CP-11,mensaje 96 envío->recepción,201,93.6,
+2026-12-14T02:39:26.012+00:00,CP-11,mensaje 97 envío->recepción,201,125.7,
+2026-12-14T02:39:27.217+00:00,CP-11,mensaje 98 envío->recepción,201,104.1,
+2026-12-14T02:39:28.622+00:00,CP-11,mensaje 99 envío->recepción,201,304.8,
+2026-12-14T02:39:29.935+00:00,CP-11,mensaje 100 envío->recepción,201,212.9,
+2026-12-14T02:39:30.605+00:00,CP-11,pendientes tras el canal (deben ser 0 de la prueba),200,119.6,0 mensaje(s)
+2026-12-14T02:39:31.287+00:00,CP-11,logout beto,204,131.3,
+2026-12-14T02:39:31.965+00:00,preparación,logout ana,204,126.3,
+2026-12-14T02:40:32.904+00:00,CP-27 rep 1,login ana,200,387.5,
+2026-12-14T02:40:33.813+00:00,CP-27 rep 1,login beto,200,358.6,
+2026-12-14T02:40:34.741+00:00,CP-27 rep 1,vaciar pendientes previos,200,377.2,0 mensaje(s)
+2026-12-14T02:40:35.551+00:00,CP-27 rep 1,vaciar pendientes previos,200,259.4,0 mensaje(s)
+2026-12-14T02:40:35.924+00:00,CP-27 rep 1,canal en vivo de beto,101,,
+2026-12-14T02:40:36.804+00:00,CP-27 rep 1,ana envía,201,328.9,
+2026-12-14T02:40:36.807+00:00,CP-27 rep 1,beto recibe en vivo,200,,
+2026-12-14T02:40:37.714+00:00,CP-27 rep 1,beto responde,201,357.3,
+2026-12-14T02:40:38.643+00:00,CP-27 rep 1,ana recibe (pendientes),200,378.7,1 mensaje(s)
+2026-12-14T02:40:39.552+00:00,CP-27 rep 1,historial con beto,200,358.1,50 mensaje(s)
+2026-12-14T02:40:40.483+00:00,CP-27 rep 1,historial con ana,200,380.7,50 mensaje(s)
+2026-12-14T02:40:41.425+00:00,CP-27 rep 1,logout ana,204,391.9,
+2026-12-14T02:40:42.486+00:00,CP-27 rep 1,logout beto,204,510.7,
+2026-12-14T02:40:43.435+00:00,CP-27 rep 2,login ana,200,397.9,
+2026-12-14T02:40:44.472+00:00,CP-27 rep 2,login beto,200,486.2,
+2026-12-14T02:40:45.298+00:00,CP-27 rep 2,vaciar pendientes previos,200,275.8,0 mensaje(s)
+2026-12-14T02:40:46.230+00:00,CP-27 rep 2,vaciar pendientes previos,200,382.2,0 mensaje(s)
+2026-12-14T02:40:46.598+00:00,CP-27 rep 2,canal en vivo de beto,101,,
+2026-12-14T02:40:47.465+00:00,CP-27 rep 2,ana envía,201,317.1,
+2026-12-14T02:40:47.465+00:00,CP-27 rep 2,beto recibe en vivo,200,,
+2026-12-14T02:40:48.358+00:00,CP-27 rep 2,beto responde,201,342.3,
+2026-12-14T02:40:49.307+00:00,CP-27 rep 2,ana recibe (pendientes),200,398.2,1 mensaje(s)
+2026-12-14T02:40:50.213+00:00,CP-27 rep 2,historial con beto,200,355.7,50 mensaje(s)
+2026-12-14T02:40:51.158+00:00,CP-27 rep 2,historial con ana,200,393.9,50 mensaje(s)
+2026-12-14T02:40:52.078+00:00,CP-27 rep 2,logout ana,204,369.9,
+2026-12-14T02:40:52.997+00:00,CP-27 rep 2,logout beto,204,368.3,
+2026-12-14T02:40:54.133+00:00,CP-27 rep 3,login ana,200,585.1,
+2026-12-14T02:40:55.077+00:00,CP-27 rep 3,login beto,200,394.0,
+2026-12-14T02:40:56.051+00:00,CP-27 rep 3,vaciar pendientes previos,200,423.3,0 mensaje(s)
+2026-12-14T02:40:56.913+00:00,CP-27 rep 3,vaciar pendientes previos,200,310.6,0 mensaje(s)
+2026-12-14T02:40:57.299+00:00,CP-27 rep 3,canal en vivo de beto,101,,
+2026-12-14T02:40:58.196+00:00,CP-27 rep 3,ana envía,201,346.8,
+2026-12-14T02:40:58.196+00:00,CP-27 rep 3,beto recibe en vivo,200,,
+2026-12-14T02:40:59.131+00:00,CP-27 rep 3,beto responde,201,383.9,
+2026-12-14T02:41:00.166+00:00,CP-27 rep 3,ana recibe (pendientes),200,484.4,1 mensaje(s)
+2026-12-14T02:41:01.078+00:00,CP-27 rep 3,historial con beto,200,361.8,50 mensaje(s)
+2026-12-14T02:41:01.975+00:00,CP-27 rep 3,historial con ana,200,345.9,50 mensaje(s)
+2026-12-14T02:41:02.863+00:00,CP-27 rep 3,logout ana,204,337.8,
+2026-12-14T02:41:03.867+00:00,CP-27 rep 3,logout beto,204,453.6,
+2026-12-14T02:41:03.874+00:00,CP-18,RESULTADO,,,Sí | 18/18 respuestas 401
+2026-12-14T02:41:03.874+00:00,CP-12,RESULTADO,,,"Sí | 3 mensajes: 3/3 recibidos en 0.84 s, 0 duplicados, 2.a consulta 0; 20 mensajes: 20/20 recibidos en 0.75 s, 0 duplicados, 2.a consulta 0"
+2026-12-14T02:41:03.874+00:00,CP-11,RESULTADO,,,"Sí | 100/100 recibidos por wss; p95 305 ms, promedio 191 ms, máx 1148 ms (umbral 500 ms); con remitente 100/100; quedaron pendientes 0; reintentos por 503: 0"
+2026-12-14T02:41:03.874+00:00,CP-27,RESULTADO,,,"Sí | 3/3 repeticiones sin errores (cliente 100.75.126.47 -> servidor 100.108.2.76, por Tailscale)"

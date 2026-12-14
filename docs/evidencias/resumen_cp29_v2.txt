@@ -1,0 +1,5 @@
+CP-29 v2 | servidor https://100.108.2.76:8080 | 2026-12-14T02:17:40+00:00 a 2026-12-14T03:17:35+00:00 | 720 verificaciones
+Servidor Go: 720/720 = 100.00 % (cumple RNF-02, umbral 99 %)
+FastAPI a través del servidor Go: 720/720 = 100.00 % (cumple RNF-02, umbral 99 %)
+FastAPI directo: 720/720 = 100.00 % (cumple RNF-02, umbral 99 %)
+Códigos de la sonda de FastAPI (vía Go): {401: 720}

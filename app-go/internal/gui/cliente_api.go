@@ -28,6 +28,11 @@ import (
 // sigue vigente es FastAPI, a través del servidor Go (un 401 la da por vencida).
 const duracionSesionLocal = 8 * time.Hour
 
+// esperaServidor es el máximo que se espera al servidor Go. Es mayor que la espera del
+// servidor hacia FastAPI (5 s por llamada) para que un FastAPI caído se informe como tal
+// y no como servidor Go sin respuesta.
+const esperaServidor = 12 * time.Second
+
 // ClienteAPI hace las operaciones de RF-SW-02 contra el servidor Go.
 type ClienteAPI struct {
 	base    string
@@ -42,7 +47,7 @@ func NuevoClienteAPI(baseURL, rutaCA string) (*ClienteAPI, error) {
 	if err != nil || u.Scheme != "https" || u.Host == "" {
 		return nil, errors.New("SERVIDOR_URL debe ser una dirección https://host:puerto")
 	}
-	cli, err := seguridadtls.ClienteHTTPConCA(rutaCA, 10*time.Second)
+	cli, err := seguridadtls.ClienteHTTPConCA(rutaCA, esperaServidor)
 	if err != nil {
 		return nil, err
 	}

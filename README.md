@@ -188,7 +188,7 @@ Los avisos aparecen arriba de la pantalla, sin cerrar ni bloquear la aplicación
 | Dato inválido | Explica qué campo está mal y marca el campo |
 | Operación exitosa | Confirma lo que se hizo, por ejemplo «Mensaje enviado y entregado en vivo a beto.» |
 
-Cada operación tiene un tiempo máximo de 15 segundos, así que la pantalla nunca queda esperando sin respuesta.
+Si una operación tarda más de un segundo aparece el aviso «Conectando con el servidor, espere un momento». Si el servidor Go está apagado el aviso de error sale al instante; si su equipo no responde, a los 12 segundos como máximo. La pantalla nunca queda esperando sin respuesta.
 
 ### 4.4 Accesibilidad (RNF-05)
 

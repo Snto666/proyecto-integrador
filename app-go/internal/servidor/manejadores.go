@@ -1,4 +1,4 @@
-﻿package servidor
+package servidor
 
 import (
 	"encoding/json"
@@ -18,10 +18,10 @@ import (
 	"github.com/Snto666/proyecto-integrador/app-go/internal/vivo"
 )
 
-// IntervaloPing es cada cuÃ¡nto el servidor revisa que un canal en vivo siga abierto.
+// IntervaloPing es cada cuánto el servidor revisa que un canal en vivo siga abierto.
 var IntervaloPing = 30 * time.Second
 
-// MaxBytesCuerpo limita el tamaÃ±o de las peticiones JSON (C-06 â†’ HTTP 413).
+// MaxBytesCuerpo limita el tamaño de las peticiones JSON (C-06 → HTTP 413).
 const MaxBytesCuerpo = 4096
 
 // ManejadoresHTTP agrupa las rutas REST del servidor de chat.
@@ -56,7 +56,7 @@ func (m *ManejadoresHTTP) RegistrarRutas(mux *http.ServeMux) {
 
 func (m *ManejadoresHTTP) iniciarSesion(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
-		responderError(w, http.StatusMethodNotAllowed, "MÃ©todo no permitido")
+		responderError(w, http.StatusMethodNotAllowed, "Método no permitido")
 		return
 	}
 	var req struct {
@@ -73,11 +73,11 @@ func (m *ManejadoresHTTP) iniciarSesion(w http.ResponseWriter, r *http.Request) 
 	}
 	usuario := strings.TrimSpace(req.Usuario)
 	if usuario == "" || clave == "" {
-		responderError(w, http.StatusBadRequest, "Usuario y contraseÃ±a obligatorios")
+		responderError(w, http.StatusBadRequest, "Usuario y contraseña obligatorios")
 		return
 	}
 	if _, err := validacion.NombreUsuario(usuario); err != nil {
-		responderError(w, http.StatusBadRequest, "Nombre de usuario invÃ¡lido")
+		responderError(w, http.StatusBadRequest, "Nombre de usuario inválido")
 		return
 	}
 
@@ -86,11 +86,11 @@ func (m *ManejadoresHTTP) iniciarSesion(w http.ResponseWriter, r *http.Request) 
 	if err != nil {
 		switch {
 		case errors.Is(err, auth.ErrCredencialesInvalidas):
-			responderError(w, http.StatusUnauthorized, "Credenciales invÃ¡lidas")
+			responderError(w, http.StatusUnauthorized, "Credenciales inválidas")
 		case errors.Is(err, auth.ErrCuentaBloqueada):
 			responderError(w, http.StatusLocked, "Cuenta bloqueada temporalmente")
 		case errors.Is(err, auth.ErrAutenticacionCaida):
-			responderError(w, http.StatusServiceUnavailable, "Servicio de autenticaciÃ³n no disponible")
+			responderError(w, http.StatusServiceUnavailable, "Servicio de autenticación no disponible")
 		default:
 			responderError(w, http.StatusInternalServerError, "Error interno del servidor")
 		}
@@ -107,16 +107,16 @@ func (m *ManejadoresHTTP) iniciarSesion(w http.ResponseWriter, r *http.Request) 
 
 func (m *ManejadoresHTTP) cerrarSesion(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
-		responderError(w, http.StatusMethodNotAllowed, "MÃ©todo no permitido")
+		responderError(w, http.StatusMethodNotAllowed, "Método no permitido")
 		return
 	}
 	token := tokenDesdeContexto(r.Context())
 	if err := m.auth.CerrarSesion(r.Context(), token, ipRealCliente(r)); err != nil {
 		if errors.Is(err, auth.ErrAutenticacionCaida) {
-			responderError(w, http.StatusServiceUnavailable, "Servicio de autenticaciÃ³n no disponible")
+			responderError(w, http.StatusServiceUnavailable, "Servicio de autenticación no disponible")
 			return
 		}
-		responderError(w, http.StatusUnauthorized, "SesiÃ³n invÃ¡lida o vencida")
+		responderError(w, http.StatusUnauthorized, "Sesión inválida o vencida")
 		return
 	}
 	if id, err := strconv.ParseInt(usuarioDesdeContexto(r.Context()).ID(), 10, 64); err == nil {
@@ -127,7 +127,7 @@ func (m *ManejadoresHTTP) cerrarSesion(w http.ResponseWriter, r *http.Request) {
 
 func (m *ManejadoresHTTP) enviarMensaje(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
-		responderError(w, http.StatusMethodNotAllowed, "MÃ©todo no permitido")
+		responderError(w, http.StatusMethodNotAllowed, "Método no permitido")
 		return
 	}
 	var req struct {
@@ -147,13 +147,13 @@ func (m *ManejadoresHTTP) enviarMensaje(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	if _, err := validacion.NombreUsuario(destNombre); err != nil {
-		responderError(w, http.StatusBadRequest, "Nombre de destinatario invÃ¡lido")
+		responderError(w, http.StatusBadRequest, "Nombre de destinatario inválido")
 		return
 	}
 
 	usr := usuarioDesdeContexto(r.Context())
 	if _, err := modelo.NuevoMensaje("tmp", usr.ID(), destNombre, req.Contenido, time.Now()); err != nil {
-		responderError(w, http.StatusBadRequest, "Mensaje invÃ¡lido: debe tener entre 1 y 1000 caracteres")
+		responderError(w, http.StatusBadRequest, "Mensaje inválido: debe tener entre 1 y 1000 caracteres")
 		return
 	}
 
@@ -164,7 +164,7 @@ func (m *ManejadoresHTTP) enviarMensaje(w http.ResponseWriter, r *http.Request) 
 		case errors.Is(err, auth.ErrUsuarioNoEncontrado):
 			responderError(w, http.StatusNotFound, "Destinatario no encontrado")
 		case errors.Is(err, auth.ErrAutenticacionCaida):
-			responderError(w, http.StatusServiceUnavailable, "Servicio de autenticaciÃ³n no disponible")
+			responderError(w, http.StatusServiceUnavailable, "Servicio de autenticación no disponible")
 		default:
 			responderError(w, http.StatusInternalServerError, "Error interno del servidor")
 		}
@@ -202,7 +202,7 @@ func (m *ManejadoresHTTP) enviarMensaje(w http.ResponseWriter, r *http.Request) 
 	})
 }
 
-// difundir es ServidorChat.Difundir del diseÃ±o: si el destinatario tiene el canal en vivo
+// difundir es ServidorChat.Difundir del diseño: si el destinatario tiene el canal en vivo
 // abierto le entrega el mensaje y lo marca como entregado; si no, queda pendiente.
 func (m *ManejadoresHTTP) difundir(r *http.Request, msg almacen.MensajeGuardado) bool {
 	datos, err := json.Marshal(msg)
@@ -219,10 +219,10 @@ func (m *ManejadoresHTTP) difundir(r *http.Request, msg almacen.MensajeGuardado)
 }
 
 // mensajesPendientes atiende GET /api/mensajes/pendientes (RF-SW-02.2): devuelve los
-// mensajes que llegaron mientras el usuario no tenÃ­a el canal en vivo abierto.
+// mensajes que llegaron mientras el usuario no tenía el canal en vivo abierto.
 func (m *ManejadoresHTTP) mensajesPendientes(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
-		responderError(w, http.StatusMethodNotAllowed, "MÃ©todo no permitido")
+		responderError(w, http.StatusMethodNotAllowed, "Método no permitido")
 		return
 	}
 	miID, err := strconv.ParseInt(usuarioDesdeContexto(r.Context()).ID(), 10, 64)
@@ -238,11 +238,11 @@ func (m *ManejadoresHTTP) mensajesPendientes(w http.ResponseWriter, r *http.Requ
 	responderJSON(w, http.StatusOK, pendientes)
 }
 
-// canalEnVivo atiende GET /api/vivo (RF-SW-02.2): cambia la conexiÃ³n HTTPS a WebSocket
-// (wss) y la deja registrada para recibir los mensajes nuevos mientras estÃ© abierta.
+// canalEnVivo atiende GET /api/vivo (RF-SW-02.2): cambia la conexión HTTPS a WebSocket
+// (wss) y la deja registrada para recibir los mensajes nuevos mientras esté abierta.
 func (m *ManejadoresHTTP) canalEnVivo(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
-		responderError(w, http.StatusMethodNotAllowed, "MÃ©todo no permitido")
+		responderError(w, http.StatusMethodNotAllowed, "Método no permitido")
 		return
 	}
 	usr := usuarioDesdeContexto(r.Context())
@@ -254,7 +254,7 @@ func (m *ManejadoresHTTP) canalEnVivo(w http.ResponseWriter, r *http.Request) {
 	conexion, err := vivo.Aceptar(w, r)
 	if err != nil {
 		if errors.Is(err, vivo.ErrNoEsWebSocket) {
-			responderError(w, http.StatusBadRequest, "El canal en vivo requiere una conexiÃ³n WebSocket")
+			responderError(w, http.StatusBadRequest, "El canal en vivo requiere una conexión WebSocket")
 		}
 		return
 	}
@@ -291,16 +291,16 @@ func (m *ManejadoresHTTP) canalEnVivo(w http.ResponseWriter, r *http.Request) {
 
 func (m *ManejadoresHTTP) obtenerHistorial(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
-		responderError(w, http.StatusMethodNotAllowed, "MÃ©todo no permitido")
+		responderError(w, http.StatusMethodNotAllowed, "Método no permitido")
 		return
 	}
 	conNombre := strings.TrimSpace(r.URL.Query().Get("con"))
 	if conNombre == "" {
-		responderError(w, http.StatusBadRequest, "ParÃ¡metro 'con' obligatorio")
+		responderError(w, http.StatusBadRequest, "Parámetro 'con' obligatorio")
 		return
 	}
 	if _, err := validacion.NombreUsuario(conNombre); err != nil {
-		responderError(w, http.StatusBadRequest, "Nombre de usuario invÃ¡lido")
+		responderError(w, http.StatusBadRequest, "Nombre de usuario inválido")
 		return
 	}
 
@@ -311,7 +311,7 @@ func (m *ManejadoresHTTP) obtenerHistorial(w http.ResponseWriter, r *http.Reques
 		case errors.Is(err, auth.ErrUsuarioNoEncontrado):
 			responderError(w, http.StatusNotFound, "Usuario no encontrado")
 		case errors.Is(err, auth.ErrAutenticacionCaida):
-			responderError(w, http.StatusServiceUnavailable, "Servicio de autenticaciÃ³n no disponible")
+			responderError(w, http.StatusServiceUnavailable, "Servicio de autenticación no disponible")
 		default:
 			responderError(w, http.StatusInternalServerError, "Error interno del servidor")
 		}
@@ -335,12 +335,12 @@ func (m *ManejadoresHTTP) obtenerHistorial(w http.ResponseWriter, r *http.Reques
 
 func (m *ManejadoresHTTP) listarSesionesAdmin(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
-		responderError(w, http.StatusMethodNotAllowed, "MÃ©todo no permitido")
+		responderError(w, http.StatusMethodNotAllowed, "Método no permitido")
 		return
 	}
 	datos, err := m.auth.SesionesActivas(r.Context(), tokenDesdeContexto(r.Context()), ipRealCliente(r))
 	if err != nil {
-		responderError(w, http.StatusServiceUnavailable, "Servicio de autenticaciÃ³n no disponible")
+		responderError(w, http.StatusServiceUnavailable, "Servicio de autenticación no disponible")
 		return
 	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -348,25 +348,37 @@ func (m *ManejadoresHTTP) listarSesionesAdmin(w http.ResponseWriter, r *http.Req
 	_, _ = w.Write(datos)
 }
 
-// cerrarSesionesDeUsuario atiende DELETE /api/admin/sesiones/{usuario} (RF-SW-02.6).
+// cerrarSesionesDeUsuario atiende DELETE /api/admin/sesiones/{usuario} (RF-SW-02.6):
+// el administrador cierra todas las sesiones activas de otro usuario.
 func (m *ManejadoresHTTP) cerrarSesionesDeUsuario(w http.ResponseWriter, r *http.Request) {
-if r.Method != http.MethodDelete {
-responderError(w, http.StatusMethodNotAllowed, "Método no permitido")
-return
+	if r.Method != http.MethodDelete {
+		responderError(w, http.StatusMethodNotAllowed, "Método no permitido")
+		return
+	}
+	objetivo, err := validacion.NombreUsuario(r.PathValue("usuario"))
+	if err != nil {
+		responderError(w, http.StatusBadRequest, "Nombre de usuario inválido")
+		return
+	}
+	admin := usuarioDesdeContexto(r.Context())
+	ip := ipRealCliente(r)
+	err = m.auth.CerrarSesionesDe(r.Context(), tokenDesdeContexto(r.Context()), objetivo, ip)
+	switch {
+	case err == nil:
+		if id, errID := m.auth.BuscarUsuarioID(r.Context(), objetivo, ip); errID == nil {
+			m.hub.CerrarUsuario(id)
+		}
+		registro.Evento("sesiones_cerradas_por_admin", fmt.Sprintf("admin=%s usuario=%s ip=%s", admin.NombreUsuario(), objetivo, ip))
+		w.WriteHeader(http.StatusNoContent)
+	case errors.Is(err, auth.ErrSinSesionActiva):
+		responderError(w, http.StatusNotFound, "El usuario no tiene sesión activa")
+	case errors.Is(err, auth.ErrSesionInvalida):
+		responderError(w, http.StatusUnauthorized, "Sesión inválida o vencida")
+	default:
+		responderError(w, http.StatusServiceUnavailable, "Servicio de autenticación no disponible")
+	}
 }
-objetivo, err := validacion.NombreUsuario(r.PathValue("usuario"))
-if err != nil {
-responderError(w, http.StatusBadRequest, "Nombre de usuario inválido")
-return
-}
-admin := usuarioDesdeContexto(r.Context())
-ip := ipRealCliente(r)
-if id, errID := m.auth.BuscarUsuarioID(r.Context(), objetivo, ip); errID == nil && m.hub != nil {
-m.hub.CerrarUsuario(id)
-}
-registro.Evento("cierre_sesiones_admin_no_soportado", fmt.Sprintf("admin=%s usuario=%s ip=%s", admin.NombreUsuario(), objetivo, ip))
-responderError(w, http.StatusNotImplemented, "El servicio de autenticación no soporta cerrar sesiones de otro usuario desde el servidor")
-}
+
 func leerJSONLimitado(w http.ResponseWriter, r *http.Request, destino any) bool {
 	r.Body = http.MaxBytesReader(w, r.Body, MaxBytesCuerpo)
 	dec := json.NewDecoder(r.Body)
@@ -374,10 +386,10 @@ func leerJSONLimitado(w http.ResponseWriter, r *http.Request, destino any) bool 
 	if err := dec.Decode(destino); err != nil {
 		var maxErr *http.MaxBytesError
 		if errors.As(err, &maxErr) {
-			responderError(w, http.StatusRequestEntityTooLarge, "Cuerpo de la peticiÃ³n demasiado grande")
+			responderError(w, http.StatusRequestEntityTooLarge, "Cuerpo de la petición demasiado grande")
 			return false
 		}
-		responderError(w, http.StatusBadRequest, "Formato JSON invÃ¡lido")
+		responderError(w, http.StatusBadRequest, "Formato JSON inválido")
 		return false
 	}
 	return true
@@ -392,4 +404,3 @@ func responderJSON(w http.ResponseWriter, codigo int, datos any) {
 func responderError(w http.ResponseWriter, codigo int, mensaje string) {
 	responderJSON(w, codigo, map[string]string{"error": mensaje})
 }
-

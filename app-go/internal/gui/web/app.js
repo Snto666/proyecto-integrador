@@ -68,11 +68,14 @@ function manejarError(cuerpo) {
   }
 }
 
+// Mientras espera, deshabilita el botón y, si tarda más de un segundo, avisa que sigue conectando.
 async function conBotonOcupado(boton, accion) {
   boton.disabled = true;
+  const aviso = setTimeout(() => mostrarAlerta("info", "Conectando con el servidor, espere un momento."), 1000);
   try {
     await accion();
   } finally {
+    clearTimeout(aviso);
     boton.disabled = false;
   }
 }

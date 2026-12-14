@@ -1,0 +1,15 @@
+# Saltos de línea de Linux para código y scripts (evita el error $'\r' en bash)
+*.go   text eol=lf
+*.sh   text eol=lf
+*.py   text eol=lf
+*.js   text eol=lf
+*.css  text eol=lf
+*.html text eol=lf
+*.md   text eol=lf
+go.mod text eol=lf
+go.sum text eol=lf
+*.pdf  binary
+*.png  binary
+*.pkt  binary
+*.pcapng binary
+*.docx binary

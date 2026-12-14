@@ -28,6 +28,7 @@ var (
 	ErrSesionInvalida        = errors.New("Sesión inválida o vencida")
 	ErrUsuarioNoEncontrado   = errors.New("Usuario no encontrado")
 	ErrAutenticacionCaida    = errors.New("Servicio de autenticación no disponible")
+	ErrSinSesionActiva       = errors.New("El usuario no tiene sesión activa")
 )
 
 // Sesion es la respuesta de FastAPI a /auth/login y /auth/validar.
@@ -151,6 +152,26 @@ func (a *AutenticadorFastAPI) SesionesActivas(ctx context.Context, tokenAdmin, i
 	return crudo, nil
 }
 
+// CerrarSesionesDe llama a DELETE /admin/sesiones/{usuario} con el token del administrador
+// (RF-SW-02.6). FastAPI responde 204 si revocó al menos una sesión y 404 si no había ninguna.
+func (a *AutenticadorFastAPI) CerrarSesionesDe(ctx context.Context, tokenAdmin, usuario, ipCliente string) error {
+	ruta := "/admin/sesiones/" + url.PathEscape(usuario)
+	estado, err := a.llamar(ctx, http.MethodDelete, ruta, ipCliente, tokenAdmin, nil, nil)
+	if err != nil {
+		return err
+	}
+	switch estado {
+	case http.StatusNoContent, http.StatusOK:
+		return nil
+	case http.StatusNotFound:
+		return ErrSinSesionActiva
+	case http.StatusUnauthorized, http.StatusForbidden:
+		return ErrSesionInvalida
+	default:
+		return ErrAutenticacionCaida
+	}
+}
+
 func (a *AutenticadorFastAPI) llamar(ctx context.Context, metodo, ruta, ipCliente, bearer string, cuerpo any, destino any) (int, error) {
 	var lector io.Reader
 	if cuerpo != nil {
@@ -226,6 +247,10 @@ func (ad *AdaptadorDominio) BuscarUsuarioID(ctx context.Context, nombreUsuario, 
 
 func (ad *AdaptadorDominio) SesionesActivas(ctx context.Context, tokenAdmin, ipCliente string) ([]byte, error) {
 	return ad.api.SesionesActivas(ctx, tokenAdmin, ipCliente)
+}
+
+func (ad *AdaptadorDominio) CerrarSesionesDe(ctx context.Context, tokenAdmin, usuario, ipCliente string) error {
+	return ad.api.CerrarSesionesDe(ctx, tokenAdmin, usuario, ipCliente)
 }
 
 func convertirSesionYUsuario(s *Sesion) (*modelo.Sesion, *modelo.Usuario, error) {

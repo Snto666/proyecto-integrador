@@ -339,7 +339,7 @@ La interfaz gráfica no agrega librerías: el HTML, el CSS y el JavaScript son p
 
 **Imágenes y diagramas:** elaborados por el equipo con PlantUML y draw.io.
 
-**Asistencia de IA:** se utilizó **Claude (Anthropic)** como apoyo para:
+**Asistencia de IA:** se utilizó **asistentes de inteligencia artificial** como apoyo para:
 - estructurar y redactar borradores de los documentos de cada fase y de este README;
 - proponer borradores de los diagramas UML y la estructura del repositorio;
 - proponer borradores de código del servidor Go (cifrado AES-256-GCM, configuración TLS, cliente HTTPS hacia FastAPI, control de acceso) y de sus pruebas, y guías de ejecución para el equipo;
